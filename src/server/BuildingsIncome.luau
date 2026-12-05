@@ -18,6 +18,11 @@ function BuildingsIncome.perSecond(data: Types.PlayerData): number
 			total += building.IncomePerSecond * count * UpgradesEffects.buildingMultiplier(data, building.Id)
 		end
 	end
+	for _, item in Config.Items do
+		if item.Category == "Creature" and item.CreatureIncomePerSecond ~= nil and data.Collection[item.Id] then
+			total += item.CreatureIncomePerSecond
+		end
+	end
 	return total * UpgradesEffects.incomeMultiplier(data)
 end
 

@@ -1,204 +1,286 @@
 --!strict
--- Small UI helper module for plain Roblox Instances.
--- Uses a 640x360 design resolution scaled with UIScale, and colours from Palette only.
--- Building blocks (AGENTS.md rule 6): Frame, TextLabel, TextButton, UIGradient, UIScale.
--- No UICorner or UIStroke: corners are square (pixel style) and outlines are thin Frames.
+-- The small UI helper every screen uses. Plain Instances, no framework.
+--
+-- Screens are laid out on a fixed 640x360 design canvas (UI.DesignWidth x UI.DesignHeight).
+-- A UIScale on the canvas scales it to the real window, so 1920x1080 is exactly 3x.
+-- Use offsets (pixels on the design canvas) for all sizes and positions.
+--
+-- Allowed building blocks: Frame, TextLabel, TextButton, UIGradient (+ UIScale here).
+-- No images and no asset IDs. Colours come only from Palette.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Palette = require(ReplicatedStorage.Shared.Palette)
 
-local DESIGN_WIDTH = 640
-local DESIGN_HEIGHT = 360
-local FONT_BOLD = Enum.Font.GothamBold
-local FONT_MEDIUM = Enum.Font.GothamMedium
-
 local UI = {}
 
--- Creates a ScreenGui with a 640x360 root Frame scaled by UIScale to fit the viewport.
-function UI.createScreen(name: string): (ScreenGui, Frame)
-	local player = Players.LocalPlayer
-	local playerGui = player:WaitForChild("PlayerGui")
+UI.DesignWidth = 640
+UI.DesignHeight = 360
+UI.Font = Enum.Font.Arcade -- pixel-style font
+UI.BorderSize = 2 -- design pixels of the dark outline around panels and buttons
 
-	local screen = Instance.new("ScreenGui")
-	screen.Name = name
-	screen.ResetOnSpawn = false
-	screen.IgnoreGuiInset = true
-	screen.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+export type Props = {
+	Name: string?,
+	Size: UDim2?,
+	Position: UDim2?,
+	AnchorPoint: Vector2?,
+	Color: Color3?,
+	Parent: Instance?,
+}
 
-	local root = Instance.new("Frame")
-	root.Name = "Root"
-	root.Size = UDim2.fromOffset(DESIGN_WIDTH, DESIGN_HEIGHT)
-	root.AnchorPoint = Vector2.new(0.5, 0.5)
-	root.Position = UDim2.fromScale(0.5, 0.5)
-	root.BackgroundTransparency = 1
-	root.ZIndex = 2
-	root.Parent = screen
+export type TextProps = Props & {
+	Text: string?,
+	TextColor: Color3?,
+	TextSize: number?,
+	TextXAlignment: Enum.TextXAlignment?,
+}
 
-	local uiScale = Instance.new("UIScale")
-	uiScale.Parent = root
+-- Shorthand for a position or size in design pixels.
+function UI.px(x: number, y: number): UDim2
+	return UDim2.fromOffset(x, y)
+end
 
-	local function updateScale()
+local function applyBase(instance: GuiObject, props: Props)
+	instance.Name = props.Name or instance.ClassName
+	instance.Size = props.Size or UI.px(0, 0)
+	instance.Position = props.Position or UI.px(0, 0)
+	instance.AnchorPoint = props.AnchorPoint or Vector2.zero
+	instance.BorderSizePixel = 0
+end
+
+local function applyText(instance: TextLabel | TextButton, props: TextProps)
+	instance.Font = UI.Font
+	instance.Text = props.Text or ""
+	instance.TextColor3 = props.TextColor or Palette.Ink
+	instance.TextSize = props.TextSize or 14
+	instance.TextXAlignment = props.TextXAlignment or Enum.TextXAlignment.Center
+end
+
+-- Creates a ScreenGui with a centred 640x360 canvas that scales with the window.
+-- Returns the ScreenGui (to destroy it) and the canvas (to put things in).
+function UI.screen(name: string): (ScreenGui, Frame)
+	local gui = Instance.new("ScreenGui")
+	gui.Name = name
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+	local canvas = Instance.new("Frame")
+	canvas.Name = "Canvas"
+	canvas.Size = UI.px(UI.DesignWidth, UI.DesignHeight)
+	canvas.Position = UDim2.fromScale(0.5, 0.5)
+	canvas.AnchorPoint = Vector2.new(0.5, 0.5)
+	canvas.BackgroundTransparency = 1
+	canvas.Parent = gui
+
+	local scale = Instance.new("UIScale")
+	scale.Parent = canvas
+
+	local function fit()
 		local camera = Workspace.CurrentCamera
 		if camera == nil then
 			return
 		end
-		local viewport = camera.ViewportSize
-		if viewport.X <= 0 or viewport.Y <= 0 then
+		local view = camera.ViewportSize
+		if view.X <= 0 or view.Y <= 0 then
 			return
 		end
-		uiScale.Scale = math.min(viewport.X / DESIGN_WIDTH, viewport.Y / DESIGN_HEIGHT)
+		scale.Scale = math.min(view.X / UI.DesignWidth, view.Y / UI.DesignHeight)
+	end
+	fit()
+	if Workspace.CurrentCamera then
+		Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	end
 
-	local viewportConn: RBXScriptConnection? = nil
-	local function bindCamera()
-		if viewportConn ~= nil then
-			viewportConn:Disconnect()
-			viewportConn = nil
-		end
-		local camera = Workspace.CurrentCamera
-		if camera ~= nil then
-			viewportConn = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
-			updateScale()
-		end
-	end
-
-	Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
-	bindCamera()
-
-	screen.Parent = playerGui
-	return screen, root
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+	return gui, canvas
 end
 
--- An outline just inside the edge of `parent`, made of four thin Frames.
--- Returns the transparent Frame that holds the four edges.
-function UI.stroke(parent: GuiObject, color: Color3?, thickness: number?): Frame
-	local width = thickness or 2
-	local outline = Instance.new("Frame")
-	outline.Name = "Outline"
-	outline.Size = UDim2.fromScale(1, 1)
-	outline.BackgroundTransparency = 1
-	outline.BorderSizePixel = 0
-	-- One layer above the parent, so the outline stays visible over child frames such as card headers.
-	outline.ZIndex = parent.ZIndex + 1
-	outline.Parent = parent
-
-	-- Size and position of each edge: top, bottom, left, right.
-	local edges = {
-		{ UDim2.new(1, 0, 0, width), UDim2.fromScale(0, 0) },
-		{ UDim2.new(1, 0, 0, width), UDim2.new(0, 0, 1, -width) },
-		{ UDim2.new(0, width, 1, 0), UDim2.fromScale(0, 0) },
-		{ UDim2.new(0, width, 1, 0), UDim2.new(1, -width, 0, 0) },
-	}
-	for _, edge in edges do
-		local line = Instance.new("Frame")
-		line.Size = edge[1]
-		line.Position = edge[2]
-		line.BackgroundColor3 = color or Palette.Bark
-		line.BorderSizePixel = 0
-		line.ZIndex = parent.ZIndex + 1
-		line.Parent = outline
-	end
-	return outline
-end
-
-function UI.gradient(parent: GuiObject, topColor: Color3, bottomColor: Color3): UIGradient
-	local gradient = Instance.new("UIGradient")
-	gradient.Color = ColorSequence.new(topColor, bottomColor)
-	gradient.Rotation = 90
-	gradient.Parent = parent
-	return gradient
-end
-
-function UI.panel(parent: Instance, size: UDim2, position: UDim2, anchorPoint: Vector2?): Frame
-	local anchor = anchorPoint or Vector2.new(0, 0)
-
-	local shadow = Instance.new("Frame")
-	shadow.Name = "Shadow"
-	shadow.Size = size
-	shadow.Position = position + UDim2.fromOffset(0, 3)
-	shadow.AnchorPoint = anchor
-	shadow.BackgroundColor3 = Palette.Ink
-	shadow.BackgroundTransparency = 0.72
-	shadow.BorderSizePixel = 0
-	shadow.ZIndex = 1
-	shadow.Parent = parent
-
+-- A plain coloured rectangle.
+function UI.frame(props: Props): Frame
 	local frame = Instance.new("Frame")
-	frame.Size = size
-	frame.Position = position
-	frame.AnchorPoint = anchor
-	frame.BackgroundColor3 = Palette.Parchment
-	frame.BorderSizePixel = 0
-	frame.ZIndex = 2
-	frame.Parent = parent
-
-	UI.gradient(frame, Palette.Parchment, Palette.ParchmentDark)
-	UI.stroke(frame, Palette.Bark, 2)
+	applyBase(frame, props)
+	frame.BackgroundColor3 = props.Color or Palette.Parchment
+	frame.Parent = props.Parent
 	return frame
 end
 
-function UI.label(
-	parent: Instance,
-	text: string,
-	size: UDim2,
-	position: UDim2,
-	textSize: number?,
-	color: Color3?,
-	alignment: Enum.TextXAlignment?,
-	isBold: boolean?
-): TextLabel
+-- A panel: a dark outline with a coloured fill inside. Put children in the returned `inner`.
+function UI.panel(props: Props): (Frame, Frame)
+	local outer = UI.frame({
+		Name = props.Name,
+		Size = props.Size,
+		Position = props.Position,
+		AnchorPoint = props.AnchorPoint,
+		Color = Palette.Ink,
+		Parent = props.Parent,
+	})
+	local inner = UI.frame({
+		Name = "Inner",
+		Size = UDim2.new(1, -2 * UI.BorderSize, 1, -2 * UI.BorderSize),
+		Position = UI.px(UI.BorderSize, UI.BorderSize),
+		Color = props.Color or Palette.Parchment,
+		Parent = outer,
+	})
+	return outer, inner
+end
+
+-- Text with no background.
+function UI.label(props: TextProps): TextLabel
 	local label = Instance.new("TextLabel")
-	label.Size = size
-	label.Position = position
+	applyBase(label, props)
+	applyText(label, props)
 	label.BackgroundTransparency = 1
-	label.Font = if isBold == false then FONT_MEDIUM else FONT_BOLD
-	label.Text = text
-	label.TextSize = textSize or 14
-	label.TextColor3 = color or Palette.Ink
-	label.TextXAlignment = alignment or Enum.TextXAlignment.Left
-	label.TextYAlignment = Enum.TextYAlignment.Center
-	label.ZIndex = 3
-	label.Parent = parent
+	label.Parent = props.Parent
 	return label
 end
 
-function UI.button(
-	parent: Instance,
-	text: string,
-	size: UDim2,
-	position: UDim2,
-	textSize: number?,
-	bgColor: Color3?
-): TextButton
+-- A clickable panel with text. `onClick` runs on the client only: use it to fire a remote.
+-- Returns the button (the coloured inner part) so you can change its colour and text later.
+function UI.button(props: TextProps, onClick: () -> ()): TextButton
+	local outer = UI.frame({
+		Name = props.Name,
+		Size = props.Size,
+		Position = props.Position,
+		AnchorPoint = props.AnchorPoint,
+		Color = Palette.Ink,
+		Parent = props.Parent,
+	})
 	local button = Instance.new("TextButton")
-	button.Size = size
-	button.Position = position
-	button.BackgroundColor3 = bgColor or Palette.Clay
-	button.BorderSizePixel = 0
-	button.Font = FONT_BOLD
-	button.Text = text
-	button.TextSize = textSize or 14
-	button.TextColor3 = Palette.Cream
-	button.AutoButtonColor = true
-	button.ZIndex = 3
-	button.Parent = parent
+	applyBase(button, {
+		Name = "Button",
+		Size = UDim2.new(1, -2 * UI.BorderSize, 1, -2 * UI.BorderSize),
+		Position = UI.px(UI.BorderSize, UI.BorderSize),
+	})
+	applyText(button, props)
+	button.BackgroundColor3 = props.Color or Palette.Clay
+	button.AutoButtonColor = false
+	button.Parent = outer
 
-	UI.stroke(button, Palette.Ink, 2)
-
-	local baseY = position.Y
+	local basePos = button.Position
 	button.MouseButton1Down:Connect(function()
-		button.Position = UDim2.new(position.X, baseY + UDim.new(0, 2))
+		button.Position = basePos + UI.px(0, 1)
 	end)
-	local function resetPos()
-		button.Position = position
+	local function restore()
+		button.Position = basePos
 	end
-	button.MouseButton1Up:Connect(resetPos)
-	button.MouseLeave:Connect(resetPos)
-
+	button.MouseButton1Up:Connect(restore)
+	button.MouseLeave:Connect(restore)
+	button.Activated:Connect(onClick)
 	return button
+end
+
+-- A soft top-to-bottom shade on any frame or button, for the pixel-panel look.
+function UI.shade(target: GuiObject, top: Color3, bottom: Color3): UIGradient
+	local gradient = Instance.new("UIGradient")
+	gradient.Color = ColorSequence.new(top, bottom)
+	gradient.Rotation = 90
+	gradient.Parent = target
+	return gradient
+end
+
+-- Tactile squash-and-stretch pop on any GuiObject.
+function UI.pop(target: GuiObject, peakScale: number?, duration: number?)
+	local scale = target:FindFirstChildOfClass("UIScale")
+	if scale == nil then
+		scale = Instance.new("UIScale")
+		scale.Parent = target
+	end
+	assert(scale ~= nil, "UIScale missing")
+	local half = (duration or 0.14) * 0.5
+	local up = TweenService:Create(
+		scale,
+		TweenInfo.new(half, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Scale = peakScale or 1.12 }
+	)
+	local down =
+		TweenService:Create(scale, TweenInfo.new(half, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+	up:Play()
+	up.Completed:Connect(function()
+		down:Play()
+	end)
+end
+
+-- Rising, fading pixel popup text (e.g. "+1" on click).
+function UI.floatText(parent: Instance, text: string, startPos: UDim2, color: Color3?)
+	local label = UI.label({
+		Name = "FloatText",
+		Size = UI.px(90, 20),
+		Position = startPos,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Text = text,
+		TextColor = color or Palette.Gold,
+		TextSize = 15,
+		Parent = parent,
+	})
+	label.ZIndex = 20
+
+	local tween = TweenService:Create(
+		label,
+		TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Position = startPos - UI.px(0, 26), TextTransparency = 1 }
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		label:Destroy()
+	end)
+end
+
+-- Pixel confetti/spark burst built purely from Frames.
+function UI.burst(parent: Instance, origin: UDim2, color: Color3, count: number?)
+	local total = count or 8
+	for i = 1, total do
+		local angle = (i / total) * math.pi * 2 + (math.random() - 0.5) * 0.4
+		local distance = math.random(20, 44)
+		local size = math.random(3, 5)
+		local spark = UI.frame({
+			Name = "Spark",
+			Size = UI.px(size, size),
+			Position = origin,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Color = color,
+			Parent = parent,
+		})
+		spark.ZIndex = 25
+
+		local targetPos = origin + UI.px(math.cos(angle) * distance, math.sin(angle) * distance)
+		local tween = TweenService:Create(
+			spark,
+			TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = targetPos, BackgroundTransparency = 1 }
+		)
+		tween:Play()
+		tween.Completed:Connect(function()
+			spark:Destroy()
+		end)
+	end
+end
+
+-- Expanding pixel shockwave ring for "boing" click/purchase impact.
+function UI.ripple(parent: Instance, origin: UDim2, color: Color3?)
+	local ring = UI.frame({
+		Name = "Ripple",
+		Size = UI.px(24, 24),
+		Position = origin,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Color = color or Palette.Cream,
+		Parent = parent,
+	})
+	ring.BackgroundTransparency = 0.55
+	ring.ZIndex = 18
+
+	local tween = TweenService:Create(
+		ring,
+		TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = UI.px(110, 64), BackgroundTransparency = 1 }
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		ring:Destroy()
+	end)
 end
 
 return UI

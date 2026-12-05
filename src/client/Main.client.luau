@@ -6,12 +6,31 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Collection = require(script.Parent.Collection)
 local Hud = require(script.Parent.Hud)
-local TestShop = require(script.Parent.TestShop) -- TEMPORARY until lane C's shop screen
+local PackReveal = require(script.Parent.PackReveal)
+local Shop = require(script.Parent.Shop)
+local StateClient = require(script.Parent.StateClient)
 
 -- Wait until the server has created the remotes before starting anything.
 Remotes.get(Remotes.Names.StateChanged)
 
 -- UI and input modules start below this line (step 1 onwards).
-Hud.start()
-TestShop.start()
+local shop = Shop.start()
+local collection = Collection.start()
+PackReveal.start()
+
+Hud.start({
+	OnToggleShop = function()
+		local nextOpen = not shop.IsOpen()
+		collection.SetOpen(false)
+		shop.SetOpen(nextOpen)
+	end,
+	OnToggleCollection = function()
+		local nextOpen = not collection.IsOpen()
+		shop.SetOpen(false)
+		collection.SetOpen(nextOpen)
+	end,
+})
+
+StateClient.start()
