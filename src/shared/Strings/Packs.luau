@@ -15,6 +15,12 @@ return {
 	["Item.Frog"] = "Meadow Frog",
 	["Item.MillBlueprint"] = "Mill Blueprint",
 	["Item.GoldenRake"] = "Golden Rake",
+	["Item.SmithyBlueprint"] = "Smithy Blueprint",
+	["Item.GranaryBlueprint"] = "Granary Blueprint",
+	["Item.LighthouseBlueprint"] = "Lighthouse Blueprint",
+	["Item.EnchantedGloves"] = "Enchanted Gloves",
+	["Item.GoldenPlough"] = "Golden Plough",
+	["Item.HarvestMoon"] = "Harvest Moon",
 
 	["Rarity.Common"] = "Common",
 	["Rarity.Rare"] = "Rare",

@@ -11,12 +11,17 @@ local Palette = require(ReplicatedStorage.Shared.Palette)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Pager = require(script.Parent.Pager)
 local PixelArt = require(script.Parent.PixelArt)
 local SoundFx = require(script.Parent.SoundFx)
 local StateClient = require(script.Parent.StateClient)
 local UI = require(script.Parent.UI)
 
 local Shop = {}
+
+-- Cards per page of each tab (2 columns).
+local BUILDINGS_PER_PAGE = 6 -- 3 rows
+local UPGRADES_PER_PAGE = 8 -- 4 rows
 
 local blueprintByBuildingId: { [string]: string } = {}
 for _, item in Config.Items do
@@ -152,18 +157,37 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 
 	local renderers: { (data: Types.PlayerData) -> () } = {}
 
-	-- Buildings grid (2 columns x 3 rows)
+	-- Page controls sit on the tab row, right side; each page frame carries its own (shown with its tab).
+	local pagerPosition = UI.px(436, -29)
+	local buildingsPager = Pager.new({
+		Parent = buildingsPage,
+		Position = pagerPosition,
+		AnchorPoint = Vector2.new(1, 0),
+		PerPage = BUILDINGS_PER_PAGE,
+		Total = #Config.Buildings,
+	})
+	local upgradesPager = Pager.new({
+		Parent = upgradesPage,
+		Position = pagerPosition,
+		AnchorPoint = Vector2.new(1, 0),
+		PerPage = UPGRADES_PER_PAGE,
+		Total = #Config.Upgrades,
+	})
+
+	-- Buildings grid (2 columns x 3 rows per page)
 	local buyBuilding = Remotes.get(Remotes.Names.BuyBuilding)
 	for index, building in Config.Buildings do
-		local col = (index - 1) % 2
-		local row = math.floor((index - 1) / 2)
-		local _, card = UI.panel({
+		local slot = Pager.slot(index, BUILDINGS_PER_PAGE)
+		local col = slot % 2
+		local row = math.floor(slot / 2)
+		local cardOuter, card = UI.panel({
 			Name = "Card" .. building.Id,
 			Size = UI.px(214, 58),
 			Position = UI.px(col * 222, row * 64),
 			Color = Palette.Cream,
 			Parent = buildingsPage,
 		})
+		buildingsPager.add(cardOuter, index)
 
 		local iconHolder = UI.frame({
 			Name = "Icon",
@@ -225,18 +249,20 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 		end)
 	end
 
-	-- Upgrades grid (2 columns x 4 rows)
+	-- Upgrades grid (2 columns x 4 rows per page)
 	local buyUpgrade = Remotes.get(Remotes.Names.BuyUpgrade)
 	for index, upgrade in Config.Upgrades do
-		local col = (index - 1) % 2
-		local row = math.floor((index - 1) / 2)
-		local _, card = UI.panel({
+		local slot = Pager.slot(index, UPGRADES_PER_PAGE)
+		local col = slot % 2
+		local row = math.floor(slot / 2)
+		local cardOuter, card = UI.panel({
 			Name = "Upgrade" .. upgrade.Id,
 			Size = UI.px(214, 44),
 			Position = UI.px(col * 222, row * 48),
 			Color = Palette.Cream,
 			Parent = upgradesPage,
 		})
+		upgradesPager.add(cardOuter, index)
 
 		UI.label({
 			Name = "Name",

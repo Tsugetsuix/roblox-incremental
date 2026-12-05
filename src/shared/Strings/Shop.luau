@@ -10,6 +10,9 @@ return {
 	["Building.Tavern"] = "Tavern",
 	["Building.Market"] = "Market",
 	["Building.Mill"] = "Mill",
+	["Building.Smithy"] = "Smithy",
+	["Building.Granary"] = "Granary",
+	["Building.Lighthouse"] = "Lighthouse",
 
 	["Upgrade.SharperTools"] = "Sharper Tools",
 	["Upgrade.SturdyHuts"] = "Sturdy Huts",
@@ -19,6 +22,9 @@ return {
 	["Upgrade.BusierStalls"] = "Busier Stalls",
 	["Upgrade.TownCharter"] = "Town Charter",
 	["Upgrade.GoldenRake"] = "Golden Rake",
+	["Upgrade.EnchantedGloves"] = "Enchanted Gloves",
+	["Upgrade.GoldenPlough"] = "Golden Plough",
+	["Upgrade.HarvestMoon"] = "Harvest Moon",
 
 	-- What an upgrade does, by effect kind.
 	["Effect.ClickMultiplier"] = "x{value} per click",

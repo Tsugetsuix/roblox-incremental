@@ -45,8 +45,17 @@ local Upgrades: { Types.Upgrade } = {
 	-- All building income
 	{ Id = "TownCharter", Source = "Shop", Cost = 50000, Effect = { Kind = "IncomeMultiplier", Value = 1.5 } },
 
-	-- Pack-exclusive: only from the pack item "GoldenRake" (lane B), never sold in the shop.
-	{ Id = "GoldenRake", Source = "PackExclusive", Cost = 0, Effect = { Kind = "ClickMultiplier", Value = 2 } },
+	-- Pack-exclusive: only from the pack item with the same Id (Config.Items), never sold in the shop.
+	-- A bit stronger than the shop upgrades of the same kind, so finding one in a pack is worth it.
+	{ Id = "GoldenRake", Source = "PackExclusive", Cost = 0, Effect = { Kind = "ClickMultiplier", Value = 3 } },
+	{ Id = "EnchantedGloves", Source = "PackExclusive", Cost = 0, Effect = { Kind = "ClickMultiplier", Value = 3 } },
+	{
+		Id = "GoldenPlough",
+		Source = "PackExclusive",
+		Cost = 0,
+		Effect = { Kind = "BuildingMultiplier", BuildingId = "Farm", Value = 3 },
+	},
+	{ Id = "HarvestMoon", Source = "PackExclusive", Cost = 0, Effect = { Kind = "IncomeMultiplier", Value = 2 } },
 }
 
 -- Every BuildingMultiplier must point at a real building. (Config/init.luau checks the other cross-links.)

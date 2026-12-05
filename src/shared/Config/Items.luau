@@ -23,6 +23,16 @@ local Items: { Types.Item } = {
 		Rarity = "Epic",
 		UpgradeId = "GoldenRake",
 	},
+
+	-- Blueprints for lane A's blueprint buildings (Config/Buildings).
+	{ Id = "SmithyBlueprint", Category = "Building", Rarity = "Rare", BuildingId = "Smithy" },
+	{ Id = "GranaryBlueprint", Category = "Building", Rarity = "Epic", BuildingId = "Granary" },
+	{ Id = "LighthouseBlueprint", Category = "Building", Rarity = "Epic", BuildingId = "Lighthouse" },
+
+	-- Lane A's pack-exclusive upgrades (Config/Upgrades).
+	{ Id = "EnchantedGloves", Category = "Upgrade", Rarity = "Rare", UpgradeId = "EnchantedGloves" },
+	{ Id = "GoldenPlough", Category = "Upgrade", Rarity = "Rare", UpgradeId = "GoldenPlough" },
+	{ Id = "HarvestMoon", Category = "Upgrade", Rarity = "Epic", UpgradeId = "HarvestMoon" },
 }
 
 return Items
