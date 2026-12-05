@@ -16,6 +16,7 @@ local Prestige = require(script.Prestige)
 local RateLimits = require(script.RateLimits)
 local Plots = require(script.Plots)
 local Products = require(script.Products)
+local Settlement = require(script.Settlement)
 
 local Config = {
 	Economy = Economy,
@@ -27,6 +28,7 @@ local Config = {
 	RateLimits = RateLimits,
 	Plots = Plots,
 	Products = Products,
+	Settlement = Settlement,
 
 	-- Short names used throughout the spec.
 	MaxCurrency = Economy.MaxCurrency,

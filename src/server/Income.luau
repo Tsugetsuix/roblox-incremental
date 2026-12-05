@@ -32,7 +32,7 @@ function Income.settle(player: Player)
 	if previous == nil then
 		return -- first call: start counting from now
 	end
-	local amount = BuildingsIncome.perSecond(data) * (now - previous)
+	local amount = BuildingsIncome.perSecond(data, player) * (now - previous)
 	if amount > 0 then
 		Grant.apply(player, { Kind = "Currency", Amount = amount }, "Income")
 	end
