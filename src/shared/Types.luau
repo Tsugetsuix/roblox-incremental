@@ -39,13 +39,22 @@ export type Building = {
 	IncomePerSecond: number,
 }
 
+-- What an upgrade boosts. Every Value is a multiplier (2 = double); effects of the same kind multiply together.
+export type UpgradeEffect =
+	-- Coins per manual click.
+	{ Kind: "ClickMultiplier", Value: number }
+	-- Income of one building type (BuildingId is a Config.Buildings Id).
+	| { Kind: "BuildingMultiplier", BuildingId: string, Value: number }
+	-- All building income.
+	| { Kind: "IncomeMultiplier", Value: number }
+
 export type Upgrade = {
 	Id: string,
 	-- "Shop": bought directly. "PackExclusive": only obtainable from packs.
 	Source: "Shop" | "PackExclusive",
+	-- One-time price in soft currency (unused for PackExclusive).
 	Cost: number,
-	-- What it boosts and by how much. Exact effect kinds are defined in step 2.
-	Effect: { Kind: string, Value: number },
+	Effect: UpgradeEffect,
 }
 
 -- A future Robux product. Config.Products stays empty in v1.
