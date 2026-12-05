@@ -14,7 +14,7 @@ local Types = require(ReplicatedStorage.Shared.Types)
 
 local Schema = {}
 
-Schema.Version = 1
+Schema.Version = 2
 
 function Schema.template(): Types.PlayerData
 	return {
@@ -26,16 +26,24 @@ function Schema.template(): Types.PlayerData
 		PityCounter = 0,
 		PrestigeCount = 0,
 		PrestigeMultiplier = Config.Prestige.StartingMultiplier,
+		Garden = {},
+		TradeStock = {},
+		Milestones = {},
+		TornadoesBlocked = 0,
+		RaidsRepelled = 0,
 		LastSeen = os.time(),
 	}
 end
 
 -- migrations[n] turns version-n data into version-(n + 1) data, in place.
 local migrations: { [number]: (data: { [string]: any }) -> () } = {
-	-- Example for later:
-	-- [1] = function(data)
-	-- 	data.NewField = 0
-	-- end,
+	[1] = function(data)
+		data.Garden = {}
+		data.TradeStock = {}
+		data.Milestones = {}
+		data.TornadoesBlocked = 0
+		data.RaidsRepelled = 0
+	end,
 }
 
 -- Brings saved data of any older version up to Schema.Version. Returns the same table.
