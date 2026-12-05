@@ -6,8 +6,10 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Hud = require(script.Parent.Hud)
 
 -- Wait until the server has created the remotes before starting anything.
 Remotes.get(Remotes.Names.StateChanged)
 
 -- UI and input modules start below this line (step 1 onwards).
+Hud.start()

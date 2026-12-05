@@ -8,6 +8,8 @@ return {
 
 	-- Soft currency per manual click, before upgrades and prestige. PLACEHOLDER.
 	ClickValue = 1,
+	-- How often passive building income is awarded, in seconds.
+	IncomeTickSeconds = 1,
 
 	-- Offline earnings: share of passive building income, and the time cap.
 	OfflineIncomeShare = 1,
