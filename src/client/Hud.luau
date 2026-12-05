@@ -14,7 +14,6 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Types = require(ReplicatedStorage.Shared.Types)
 local PixelArt = require(script.Parent.PixelArt)
-local SoundFx = require(script.Parent.SoundFx)
 local StateClient = require(script.Parent.StateClient)
 local UI = require(script.Parent.UI)
 
@@ -267,7 +266,6 @@ function Hud.start(callbacks: Callbacks)
 		Parent = canvas,
 	}, function()
 		clickRemote:FireServer()
-		SoundFx.click()
 		local outer = canvas:FindFirstChild("ClickButton")
 		if outer and outer:IsA("GuiObject") then
 			UI.pop(outer, 1.15, 0.16)

@@ -12,7 +12,6 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Types = require(ReplicatedStorage.Shared.Types)
 local PixelArt = require(script.Parent.PixelArt)
-local SoundFx = require(script.Parent.SoundFx)
 local StateClient = require(script.Parent.StateClient)
 local UI = require(script.Parent.UI)
 
@@ -205,7 +204,6 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 			Parent = card,
 		}, function()
 			buyBuilding:FireServer(building.Id)
-			SoundFx.buy()
 		end)
 
 		table.insert(renderers, function(data: Types.PlayerData)
@@ -270,7 +268,6 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 		}, function()
 			if upgrade.Source == "Shop" then
 				buyUpgrade:FireServer(upgrade.Id)
-				SoundFx.buy()
 			end
 		end)
 

@@ -11,7 +11,6 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Types = require(ReplicatedStorage.Shared.Types)
 local PixelArt = require(script.Parent.PixelArt)
-local SoundFx = require(script.Parent.SoundFx)
 local UI = require(script.Parent.UI)
 
 local PackReveal = {}
@@ -226,7 +225,6 @@ function PackReveal.start()
 					return
 				end
 				sealedOuter.Rotation = if step % 2 == 0 then -6 - step else 6 + step
-				SoundFx.packTick(step)
 				task.wait(0.08)
 			end
 			if activeSequenceId ~= seqId then
@@ -236,7 +234,6 @@ function PackReveal.start()
 
 			-- Beat 2: confetti burst + reveal card
 			local rarityColor = Palette.Rarity[item.Rarity] or Palette.Rarity.Common
-			SoundFx.packReveal(item.Rarity)
 			UI.burst(canvas, centerPos, rarityColor, 16)
 			sealedOuter.Visible = false
 
