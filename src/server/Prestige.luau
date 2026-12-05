@@ -6,8 +6,8 @@
 -- and the pity counter. It keeps PrestigeCount (+1) and PrestigeMultiplier (+ the per-prestige step).
 -- The multiplier boosts clicks (Click.luau) and passive income (BuildingsIncome.luau).
 --
--- This is the one place data is reset rather than granted or spent, so it does not go through
--- Grant: there is no reward and no cost, only a fresh start.
+-- Currency changes go through Grant like everywhere else (AGENTS.md rule 2): the old coins are
+-- spent, then the starting amount is granted. The other fields are reset here directly.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +15,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local PrestigeRules = require(ReplicatedStorage.Shared.PrestigeRules)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Grant = require(script.Parent.Grant)
 local Income = require(script.Parent.Income)
 local PlayerState = require(script.Parent.PlayerState)
 local RateLimit = require(script.Parent.RateLimit)
@@ -24,9 +25,10 @@ local Prestige = {}
 
 local limiter = RateLimit.new(Config.Prestige.RequestsPerSecond)
 
--- Resets one player's progress in place. Exposed for tests; the remote handler is the only caller.
-function Prestige.reset(data: Types.PlayerData)
-	data.Currency = Config.Economy.StartingCurrency
+-- Resets one player's progress in place.
+local function reset(player: Player, data: Types.PlayerData)
+	Grant.spend(player, data.Currency)
+	Grant.apply(player, { Kind = "Currency", Amount = Config.Economy.StartingCurrency }, "Prestige")
 	data.Buildings = {}
 	data.Upgrades = {}
 	data.Collection = {}
@@ -51,7 +53,7 @@ local function onPrestige(player: Player)
 	-- Close the income period at the old rate, so no income from before the reset
 	-- is paid out later at the new rate (and none of it carries over: currency resets).
 	Income.settle(player)
-	Prestige.reset(data)
+	reset(player, data)
 	StateSync.send(player)
 end
 
