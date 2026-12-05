@@ -748,4 +748,169 @@ function PixelArt.drawVillager(parent: Instance)
 	drawSprite(parent, VILLAGER_SPRITE, 1)
 end
 
+-- Garden art (client/Minigames.luau). Soil and crops are 12x9 grids at 3 design px (36x27).
+local SOIL_GRID: { string } = {
+	"KKKKKKKKKKKK",
+	"KBBBBBBBBBBK",
+	"KBwwBwwBwwBK",
+	"KBBBBBBBBBBK",
+	"KBwwBwwBwwBK",
+	"KBBBBBBBBBBK",
+	"KBwwBwwBwwBK",
+	"KBBBBBBBBBBK",
+	"KKKKKKKKKKKK",
+}
+
+local CROP_STAGE_GRIDS: { [string]: { { string } } } = {
+	Wheat = {
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"..D...D..D..",
+			"..K...K..K..",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"..l...l..l..",
+			"..Gl..Gl.Gl.",
+			"..G...G..G..",
+			"............",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"..l...l..l..",
+			".ll..ll.ll..",
+			"..G...G..G..",
+			"..G...G..G..",
+			"..g...g..g..",
+			"............",
+			"............",
+		},
+		{
+			"..y...y..y..",
+			".yyy.yyy.yy.",
+			"..Y...Y..Y..",
+			"..y...y..y..",
+			"..Y...Y..Y..",
+			"..d...d..d..",
+			"..d...d..d..",
+			"............",
+			"............",
+		},
+	},
+	Clover = {
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"...G....G...",
+			"...K....K...",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"...ll..ll...",
+			"...G....G...",
+			"...g....g...",
+			"............",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"..lll..lll..",
+			".lkkl..lkkl.",
+			"...G....G...",
+			"...g....g...",
+			"............",
+			"............",
+			"............",
+		},
+		{
+			"..ll....ll..",
+			".lWWl..lWWl.",
+			".lkklyyllkl.",
+			"..ll....ll..",
+			"...G....G...",
+			"...g....g...",
+			"............",
+			"............",
+			"............",
+		},
+	},
+	GoldenBerry = {
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"............",
+			"....y..y....",
+			"....K..K....",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"............",
+			"............",
+			"....l..l....",
+			"...ll..ll...",
+			"....B..B....",
+			"............",
+			"............",
+		},
+		{
+			"............",
+			"............",
+			"...llllll...",
+			"..llllllll..",
+			"..lkkllkkl..",
+			"....BBBB....",
+			"....BBBB....",
+			"............",
+			"............",
+		},
+		{
+			"..llllllll..",
+			".lyyllllyyl.",
+			".lyWlkklyWl.",
+			"..llyylyyl..",
+			"...lkkkkl...",
+			"....BBBB....",
+			"....BBBB....",
+			"............",
+			"............",
+		},
+	},
+}
+
+-- Draws a tilled soil plot background (36x27).
+function PixelArt.drawSoilPlot(parent: Instance)
+	drawSprite(parent, SOIL_GRID, 3)
+end
+
+-- Draws a crop at growth stage 1 (seed) through 4 (full-grown plant).
+function PixelArt.drawCropStage(parent: Instance, cropId: string, stage: number)
+	local stages = CROP_STAGE_GRIDS[cropId] or CROP_STAGE_GRIDS.Wheat
+	drawSprite(parent, stages[math.clamp(stage, 1, #stages)], 3)
+end
+
 return PixelArt
