@@ -26,4 +26,10 @@ return {
 	["Effect.IncomeMultiplier"] = "x{value} all income",
 
 	Bought = "Bought",
+
+	-- HUD shop card (client/Hud.luau).
+	Heading = "Buildings",
+	OwnedBadge = "x{owned}",
+	BuyButton = "Buy  -  {cost}",
+	IncomeEach = "+{rate}/s each",
 }

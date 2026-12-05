@@ -27,7 +27,9 @@ local function onPlayerAdded(player: Player)
 		player:Kick("Your data could not be loaded. Please rejoin.")
 		return
 	end
+
 	StateSync.send(player)
+	-- Resend shortly after join in case the client UI connected after PlayerAdded fired.
 	task.delay(1, StateSync.send, player)
 end
 

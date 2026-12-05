@@ -14,6 +14,7 @@ function StateSync.send(player: Player)
 	if data == nil then
 		return
 	end
+
 	-- FireClient sends a copy; the client can never change the server's table.
 	Remotes.get(Remotes.Names.StateChanged):FireClient(player, data)
 end
