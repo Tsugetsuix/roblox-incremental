@@ -47,13 +47,8 @@ local function onClick(player: Player)
 	end
 	combo.LastTime = now
 
-	local comboMult = math.min(
-		Config.Economy.ClickComboMaxMultiplier,
-		1 + combo.Streak * Config.Economy.ClickComboStep
-	)
-	local critMult = if math.random() < Config.Economy.ClickCritChance
-		then Config.Economy.ClickCritMultiplier
-		else 1
+	local comboMult = math.min(Config.Economy.ClickComboMaxMultiplier, 1 + combo.Streak * Config.Economy.ClickComboStep)
+	local critMult = if math.random() < Config.Economy.ClickCritChance then Config.Economy.ClickCritMultiplier else 1
 
 	local baseAmount = Config.Economy.ClickValue
 		* UpgradesEffects.clickMultiplier(data)

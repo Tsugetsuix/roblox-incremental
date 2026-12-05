@@ -17,10 +17,10 @@ function BuildingsIncome.perSecond(data: Types.PlayerData, player: Player?): num
 	for _, building in Config.Buildings do
 		local count = data.Buildings[building.Id] or 0
 		if count > 0 then
-			total += building.IncomePerSecond
-				* count
-				* UpgradesEffects.buildingMultiplier(data, building.Id)
-				* SettlementEffects.buildingSynergyMultiplier(data, building.Id)
+			total += building.IncomePerSecond * count * UpgradesEffects.buildingMultiplier(data, building.Id) * SettlementEffects.buildingSynergyMultiplier(
+				data,
+				building.Id
+			)
 		end
 	end
 	for _, item in Config.Items do

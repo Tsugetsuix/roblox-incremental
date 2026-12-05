@@ -27,7 +27,11 @@ export type SettlementSnapshot = {
 	IncomeMultiplier: number,
 }
 
-function Minigames.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean, OnState: (cb: (SettlementSnapshot) -> ()) -> () }
+function Minigames.start(): {
+	SetOpen: (open: boolean) -> (),
+	IsOpen: () -> boolean,
+	OnState: (cb: (SettlementSnapshot) -> ()) -> (),
+}
 	local gui, canvas = UI.screen("TownActivities")
 	gui.Enabled = false
 
