@@ -535,14 +535,7 @@ type Rect = { x: number, y: number, w: number, h: number, char: string }
 local function drawSprite(parent: Instance, rows: { string }, pixelSize: number?)
 	local size = pixelSize or SPRITE_PIXEL
 	local function place(rect: Rect)
-		px(
-			parent,
-			rect.x * size,
-			rect.y * size,
-			rect.w * size,
-			rect.h * size,
-			SPRITE_COLOURS[rect.char]
-		)
+		px(parent, rect.x * size, rect.y * size, rect.w * size, rect.h * size, SPRITE_COLOURS[rect.char])
 	end
 
 	local open: { [string]: Rect } = {}
