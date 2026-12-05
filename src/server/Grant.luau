@@ -57,6 +57,10 @@ function Grant.apply(player: Player, spec: Types.GrantSpec, reason: string): Gra
 		end
 		if not data.Collection[item.Id] then
 			data.Collection[item.Id] = true
+			-- A pack-exclusive upgrade item also gives its upgrade (lane A applies the effect).
+			if item.Category == "Upgrade" and item.UpgradeId ~= nil then
+				data.Upgrades[item.UpgradeId] = true
+			end
 			return { Ok = true, Duplicate = false, CurrencyAwarded = 0 }
 		end
 		-- A duplicate is never worth nothing: it converts to currency by rarity.
