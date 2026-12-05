@@ -222,7 +222,14 @@ function Hud.start()
 
 	addHutIcon(hutRow, UDim2.fromOffset(10, 12))
 
-	UI.label(hutRow, Strings.get("Shop.HutName"), UDim2.fromOffset(110, 22), UDim2.fromOffset(54, 10), 16, Palette.Ink)
+	UI.label(
+		hutRow,
+		Strings.get(`Shop.Building.{HUT_ID}`),
+		UDim2.fromOffset(110, 22),
+		UDim2.fromOffset(54, 10),
+		16,
+		Palette.Ink
+	)
 	UI.label(
 		hutRow,
 		Strings.format("Shop.IncomeEach", { rate = Format.number(hutConfig.IncomePerSecond) }),
