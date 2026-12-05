@@ -54,6 +54,15 @@ local SPRITE_COLOURS: { [string]: Color3 } = {
 	R = Palette.Ember,
 	L = Palette.Rarity.Common,
 	E = Palette.Rarity.Epic,
+	w = Palette.WoodLight,
+	c = Palette.ClayLight,
+	y = Palette.GoldLight,
+	d = Palette.GoldDark,
+	l = Palette.Leaf,
+	k = Palette.LeafDark,
+	f = Palette.Flame,
+	F = Palette.FlameCore,
+	i = Palette.Iron,
 }
 
 local ITEM_GRID = 16
@@ -372,6 +381,90 @@ local ITEM_SPRITES: { [string]: { string } } = {
 
 -- Buildings without a hand-drawn icon below (Config.Buildings Ids).
 local BUILDING_SPRITES: { [string]: { string } } = {
+	Hut = {
+		".....KK.....",
+		"....KccK....",
+		"...KccccK...",
+		"..KccccccK..",
+		".KCCCCCCCCK.",
+		".KKKKKKKKKK.",
+		"..KPPPPPPK..",
+		"..KPKKPPPK..",
+		"..KPKKPBBK..",
+		"..KPPPPBBK..",
+		"..KPPPPBBK..",
+		".KKKKKKKKKK.",
+	},
+	Farm = {
+		".......KKKK.",
+		"......KccccK",
+		"......KCCCCK",
+		"......KPPBBK",
+		"......KPBBBK",
+		".KYKKYKPBBBK",
+		"KYYYYYYKBBBK",
+		"KdYYYYdKKKK.",
+		".KGGGGGGGGK.",
+		"KggggggggggK",
+		"KggggggggggK",
+		".KKKKKKKKKK.",
+	},
+	Workshop = {
+		".........KK.",
+		"........KWWK",
+		"..KKKKKKKKWK",
+		".KWWWWWWWWWK",
+		".KSSSSSSSSSK",
+		".KKKKKKKKKKK",
+		"..KBBBBBBBK.",
+		"..KBFffBBUK.",
+		"..KBfRfBBUK.",
+		"..KBRRRBBBK.",
+		"..KBBBBBBBK.",
+		".KKKKKKKKKKK",
+	},
+	Tavern = {
+		"....KKK.....",
+		"...KcccK....",
+		"..KcccccKKKK",
+		".KCCCCCCCCCC",
+		".KKKKKKKKKKK",
+		"..KPPPPPPPK.",
+		"..KPyKPKyPK.",
+		"..KPyKPKyPK.",
+		"..KPPPBBPPK.",
+		"..KPPPBBPPK.",
+		"..KPPPBBPPK.",
+		".KKKKKKKKKKK",
+	},
+	Market = {
+		"..KKKKKKKK..",
+		".KRRRRWWWWK.",
+		".KRRRRWWWWK.",
+		"KRRRRRKWWWWK",
+		"KKKKKKKKKKKK",
+		".KBBBBBBBBK.",
+		".KBYYYYYYBK.",
+		".KBCCRRCCBK.",
+		".KBPPPPPPBK.",
+		".KBBBBBBBBK.",
+		".KBBBBBBBBK.",
+		"KKKKKKKKKKKK",
+	},
+	Mill = {
+		".KK......KK.",
+		"..KK.KK.KK..",
+		"...KKccKK...",
+		"....KCCK....",
+		"..KKKWWKKK..",
+		".KK.KWWK.KK.",
+		"KK..KWWK..KK",
+		"....KWWK....",
+		"...KWWWWK...",
+		"...KWWBBK...",
+		"...KWWBBK...",
+		"..KKKKKKKK..",
+	},
 	Smithy = {
 		"........SS..",
 		"........SS..",
@@ -439,16 +532,10 @@ type Rect = { x: number, y: number, w: number, h: number, char: string }
 
 -- Draws a sprite with one Frame per rectangle: each run of one colour in a row, stretched down
 -- over the rows below that have exactly the same run.
-local function drawSprite(parent: Instance, rows: { string })
+local function drawSprite(parent: Instance, rows: { string }, pixelSize: number?)
+	local size = pixelSize or SPRITE_PIXEL
 	local function place(rect: Rect)
-		px(
-			parent,
-			rect.x * SPRITE_PIXEL,
-			rect.y * SPRITE_PIXEL,
-			rect.w * SPRITE_PIXEL,
-			rect.h * SPRITE_PIXEL,
-			SPRITE_COLOURS[rect.char]
-		)
+		px(parent, rect.x * size, rect.y * size, rect.w * size, rect.h * size, SPRITE_COLOURS[rect.char])
 	end
 
 	local open: { [string]: Rect } = {}
@@ -528,6 +615,101 @@ function PixelArt.drawBuilding(parent: Instance, buildingId: string)
 	end
 end
 
+local CHEST_SPRITE: { string } = {
+	"..KKKKKKKKKKKK..",
+	".KBBBBBBBBBBBBK.",
+	"KBwwwwwwwwwwwwBK",
+	"KBwYYYYYYYYYYwBK",
+	"KBwYWWWWWWWWYwBK",
+	"KKKKKKKKKKKKKKKK",
+	"KBBBYyyyyyyyYBBK",
+	"KBBBYKKKKKKYBBBK",
+	"KBBBYKYYYYKYBBBK",
+	"KBBBYKYddYKYBBBK",
+	"KBBBYKKKKKKYBBBK",
+	"KBBBBddddddBBBBK",
+	"KBBBBBBBBBBBBBBK",
+	".KKKKKKKKKKKKKK.",
+}
+
+local CAMPFIRE_SPRITE: { string } = {
+	".....KK.........",
+	"....KFFK...KK...",
+	"...KFffFK.KFFK..",
+	"...KfRRfK.KffK..",
+	"..KfRFFRfKfRRK..",
+	"..KfRFFRfKfRRK..",
+	".KKRRRRRRRKKK...",
+	"KBBBBwwBBBBBwK..",
+	".KKKKBBBBKKKK...",
+	"..KBBBBBBBBK....",
+}
+
+local TREE_SPRITE: { string } = {
+	"...KKKK...",
+	"..KllllK..",
+	".KllWWllK.",
+	"KllllllllK",
+	"KlKllllKlK",
+	"KkkkkkkkkK",
+	".KkkkkkkK.",
+	"..KKKKKK..",
+	"....KBK...",
+	"....KBK...",
+	"....KBK...",
+	"...KKKKK..",
+}
+
+local CLOUD_SPRITE: { string } = {
+	"....KKKKKK......",
+	"..KKWWWWWWKK....",
+	".KWWWWWWWWWWKK..",
+	"KWWWWWWWWWWWWWK.",
+	"KWWWWWWWWWWWWWWK",
+	".KPPPPPPPPPPPPK.",
+	"..KKKKKKKKKKKK..",
+}
+
+local SUN_SPRITE: { string } = {
+	".....yy.....",
+	"..y..FF..y..",
+	"...KyyyyK...",
+	"..KyWWWWyK..",
+	".KyWWWWWWyK.",
+	"yFWWWWWWWWFy",
+	"yFWWWWWWWWFy",
+	".KyWWWWWWyK.",
+	"..KyWWWWyK..",
+	"...KyyyyK...",
+	"..y..FF..y..",
+	".....yy.....",
+}
+
+local MOON_SPRITE: { string } = {
+	"...KKKKKK...",
+	"..KWWWWWWK..",
+	".KWWPPPPPPK.",
+	"KWWPPKKKK...",
+	"KWWPPK......",
+	"KWWPPK......",
+	".KWWPPKKKK..",
+	"..KWWWWWWK..",
+	"...KKKKKK...",
+}
+
+local VILLAGER_SPRITE: { string } = {
+	"...KKKKKK...",
+	"..KBBBBBBK..",
+	"..KPPPPPPK..",
+	"..KPKPPKPK..",
+	"..KKGGGGKK..",
+	".KDKGGGGKDK.",
+	".KDKGGGGKDK.",
+	"..KKBBBBKK..",
+	"...KK..KK...",
+	"...KK..KK...",
+}
+
 -- Draws a 32x32 pixel-art collectable item icon inside `parent`.
 function PixelArt.drawItem(parent: Instance, itemId: string)
 	local sprite = ITEM_SPRITES[itemId]
@@ -536,6 +718,34 @@ function PixelArt.drawItem(parent: Instance, itemId: string)
 	else
 		px(parent, 6, 6, 20, 20, Palette.Gold)
 	end
+end
+
+function PixelArt.drawChest(parent: Instance, pixelSize: number?)
+	drawSprite(parent, CHEST_SPRITE, pixelSize or 2)
+end
+
+function PixelArt.drawCampfire(parent: Instance)
+	drawSprite(parent, CAMPFIRE_SPRITE, 2)
+end
+
+function PixelArt.drawTree(parent: Instance)
+	drawSprite(parent, TREE_SPRITE, 2)
+end
+
+function PixelArt.drawCloud(parent: Instance)
+	drawSprite(parent, CLOUD_SPRITE, 7)
+end
+
+function PixelArt.drawSun(parent: Instance)
+	drawSprite(parent, SUN_SPRITE, 6)
+end
+
+function PixelArt.drawMoon(parent: Instance)
+	drawSprite(parent, MOON_SPRITE, 6)
+end
+
+function PixelArt.drawVillager(parent: Instance)
+	drawSprite(parent, VILLAGER_SPRITE, 1)
 end
 
 return PixelArt

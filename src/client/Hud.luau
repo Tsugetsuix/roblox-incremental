@@ -98,7 +98,9 @@ local function countOwnedItems(data: Types.PlayerData): number
 	return count
 end
 
-local function buildLivingBackdrop(): (Frame, Frame)
+local DAY_NIGHT_CYCLE_SECONDS = 90
+
+local function buildLivingBackdrop(): (Frame, Frame, BoolValue)
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "SettlementBackdrop"
 	gui.ResetOnSpawn = false
@@ -109,33 +111,62 @@ local function buildLivingBackdrop(): (Frame, Frame)
 	local sky = UI.frame({
 		Name = "Sky",
 		Size = UDim2.fromScale(1, 1),
-		Color = Palette.Water,
+		Color = Palette.SkyTop,
 		Parent = gui,
 	})
-	UI.shade(sky, Palette.Water, Palette.Parchment)
+	UI.shade(sky, Palette.SkyTop, Palette.SkyHorizon)
 
-	-- Drifting pixel clouds
+	-- Pixel sun & moon for the rising/setting day-night arc
+	local sun = UI.frame({
+		Name = "Sun",
+		Size = UI.px(72, 72),
+		Position = UDim2.fromScale(0.1, 0.65),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Parent = sky,
+	})
+	sun.BackgroundTransparency = 1
+	PixelArt.drawSun(sun)
+
+	local moon = UI.frame({
+		Name = "Moon",
+		Size = UI.px(72, 54),
+		Position = UDim2.fromScale(0.1, 0.65),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Parent = sky,
+	})
+	moon.BackgroundTransparency = 1
+	moon.Visible = false
+	PixelArt.drawMoon(moon)
+
+	-- Drifting multi-block pixel clouds (kept below the top HUD bar)
 	for i = 1, 3 do
 		local cloud = UI.frame({
 			Name = "Cloud" .. i,
-			Size = UDim2.fromScale(0.14, 0.05),
-			Position = UDim2.fromScale((i - 1) * 0.32 + 0.08, 0.14 + (i % 2) * 0.08),
-			Color = Palette.Cream,
+			Size = UDim2.fromScale(0.14, 0.06),
+			Position = UDim2.fromScale((i - 1) * 0.32 + 0.06, 0.24 + (i % 2) * 0.08),
 			Parent = sky,
 		})
-		cloud.BackgroundTransparency = 0.25
+		cloud.BackgroundTransparency = 1
+		PixelArt.drawCloud(cloud)
 		local tween = TweenService:Create(
 			cloud,
-			TweenInfo.new(18 + i * 5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true),
+			TweenInfo.new(20 + i * 5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1, true),
 			{ Position = cloud.Position + UDim2.fromScale(0.12, 0) }
 		)
 		tween:Play()
 	end
 
 	UI.frame({
+		Name = "HillsBack",
+		Size = UDim2.fromScale(1, 0.30),
+		Position = UDim2.fromScale(0, 0.70),
+		Color = Palette.LeafDark,
+		Parent = sky,
+	})
+	UI.frame({
 		Name = "Hills",
-		Size = UDim2.fromScale(1, 0.28),
-		Position = UDim2.fromScale(0, 0.72),
+		Size = UDim2.fromScale(1, 0.26),
+		Position = UDim2.fromScale(0, 0.74),
 		Color = Palette.MossDark,
 		Parent = sky,
 	})
@@ -146,20 +177,58 @@ local function buildLivingBackdrop(): (Frame, Frame)
 		Color = Palette.Moss,
 		Parent = sky,
 	})
+	UI.shade(meadow, Palette.Moss, Palette.MossDark)
+
+	local nightOverlay = UI.frame({
+		Name = "NightOverlay",
+		Size = UDim2.fromScale(1, 1),
+		Color = Palette.Ink,
+		Parent = sky,
+	})
+	nightOverlay.BackgroundTransparency = 1
+	nightOverlay.ZIndex = 2
+
+	local isNightValue = Instance.new("BoolValue")
+	isNightValue.Name = "IsNight"
+	isNightValue.Value = false
+	isNightValue.Parent = gui
+
+	task.spawn(function()
+		local startClock = os.clock()
+		while sky.Parent ~= nil do
+			local phase = ((os.clock() - startClock) % DAY_NIGHT_CYCLE_SECONDS) / DAY_NIGHT_CYCLE_SECONDS
+			local isDay = phase < 0.5
+			isNightValue.Value = not isDay
+			local arcT = if isDay then phase * 2 else (phase - 0.5) * 2
+			local xScale = 0.08 + arcT * 0.84
+			local yScale = 0.68 - math.sin(arcT * math.pi) * 0.56
+
+			sun.Visible = isDay
+			moon.Visible = not isDay
+			if isDay then
+				sun.Position = UDim2.fromScale(xScale, yScale)
+				nightOverlay.BackgroundTransparency = 0.86 + math.sin(arcT * math.pi) * 0.14
+			else
+				moon.Position = UDim2.fromScale(xScale, yScale)
+				nightOverlay.BackgroundTransparency = 0.86 - math.sin(arcT * math.pi) * 0.44
+			end
+			task.wait(0.05)
+		end
+	end)
 
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	return sky, meadow
+	return sky, meadow, isNightValue
 end
 
 function Hud.start(callbacks: Callbacks)
-	buildLivingBackdrop()
+	local _, _, isNightValue = buildLivingBackdrop()
 	local _, canvas = UI.screen("Hud")
 
 	-- Settlement skyline on the 640x360 canvas: renders every bought building across the landscape.
 	local skyline = UI.frame({
 		Name = "Skyline",
 		Size = UI.px(620, 60),
-		Position = UI.px(UI.DesignWidth / 2, 286),
+		Position = UI.px(UI.DesignWidth / 2, 294),
 		AnchorPoint = Vector2.new(0.5, 1),
 		Parent = canvas,
 	})
@@ -177,6 +246,34 @@ function Hud.start(callbacks: Callbacks)
 		local y = 6 + ((seed * 29) % 28)
 		return UI.px(x, y)
 	end
+
+	-- Pixel trees along the meadow horizon
+	for _, treeX in { 32, 92, 524, 586 } do
+		local tree = UI.frame({
+			Name = "Tree_" .. treeX,
+			Size = UI.px(20, 24),
+			Position = UI.px(treeX, 16),
+			Parent = skyline,
+		})
+		tree.BackgroundTransparency = 1
+		PixelArt.drawTree(tree)
+	end
+
+	-- Starting campfire so the settlement feels alive from 0 coins
+	local campfire = UI.frame({
+		Name = "Campfire",
+		Size = UI.px(28, 20),
+		Position = UI.px(150, 28),
+		Parent = skyline,
+	})
+	campfire.BackgroundTransparency = 1
+	PixelArt.drawCampfire(campfire)
+	task.spawn(function()
+		while campfire.Parent ~= nil do
+			UI.pop(campfire, 1.06, 0.5)
+			task.wait(0.7)
+		end
+	end)
 
 	local frogSlot = UI.frame({
 		Name = "SkylineFrog",
@@ -250,38 +347,61 @@ function Hud.start(callbacks: Callbacks)
 		Parent = canvas,
 	})
 
-	-- Centerpiece Gather button
+	-- Centerpiece Gather chest button
 	local clickRemote = Remotes.get(Remotes.Names.Click)
 	local clickPos = UI.px(UI.DesignWidth / 2, 206)
+	local currencyTargetPos = UI.px(UI.DesignWidth / 2 - 90, 34)
 	local currentClickValue = Config.Economy.ClickValue
 
 	local clickButton = UI.button({
 		Name = "ClickButton",
-		Size = UI.px(176, 52),
+		Size = UI.px(196, 56),
 		Position = clickPos,
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Color = Palette.Clay,
 		TextColor = Palette.Cream,
-		TextSize = 18,
-		Text = `{Strings.get("Hud.ClickButton")}  +{Format.number(currentClickValue)}`,
+		TextSize = 17,
+		Text = "",
 		Parent = canvas,
 	}, function()
 		clickRemote:FireServer()
 		SoundFx.click()
 		local outer = canvas:FindFirstChild("ClickButton")
 		if outer and outer:IsA("GuiObject") then
-			UI.pop(outer, 1.15, 0.16)
+			UI.pop(outer, 1.12, 0.14)
 		end
 		UI.ripple(canvas, clickPos, Palette.Gold)
-		UI.burst(canvas, clickPos, Palette.Gold, 8)
+		UI.burst(canvas, clickPos, Palette.GoldLight, 8)
+		UI.flyCoin(canvas, clickPos, currencyTargetPos, Palette.Gold)
+		UI.flyCoin(canvas, clickPos, currencyTargetPos, Palette.GoldLight)
 		UI.floatText(
 			canvas,
 			Strings.format("Packs.ClickPower", { amount = Format.number(currentClickValue) }),
-			clickPos - UI.px(math.random(-24, 24), 28),
-			Palette.Gold
+			clickPos - UI.px(math.random(-24, 24), 32),
+			Palette.GoldLight
 		)
 	end)
-	UI.shade(clickButton, Palette.Cream, Palette.ParchmentDark)
+	UI.shade(clickButton, Palette.ClayLight, Palette.Clay)
+
+	local clickLabel = UI.label({
+		Name = "GatherLabel",
+		Size = UI.px(136, 52),
+		Position = UI.px(50, 0),
+		Text = Strings.format("Hud.ClickButton", { amount = Format.number(currentClickValue) }),
+		TextColor = Palette.Cream,
+		TextSize = 17,
+		Parent = clickButton,
+	})
+	clickLabel.ZIndex = 3
+
+	local chestIcon = UI.frame({
+		Name = "ChestIcon",
+		Size = UI.px(32, 28),
+		Position = UI.px(12, 12),
+		Parent = clickButton,
+	})
+	chestIcon.BackgroundTransparency = 1
+	PixelArt.drawChest(chestIcon, 2)
 
 	-- Bottom dock: Shop | Open Pack | Almanac
 	local dockY = UI.DesignHeight - 16
@@ -343,7 +463,34 @@ function Hud.start(callbacks: Callbacks)
 	}, callbacks.OnToggleCollection)
 	UI.shade(collectionButton, Palette.Cream, Palette.ParchmentDark)
 
+	local MAX_EXTRA_VILLAGERS = 10
+	local extraVillagers: { Frame } = {}
+	for i = 1, MAX_EXTRA_VILLAGERS do
+		local v = UI.frame({
+			Name = "Villager_" .. i,
+			Size = UI.px(12, 10),
+			Position = UI.px(60 + ((i * 53) % 520), 274 + (i % 3) * 4),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Parent = canvas,
+		})
+		v.BackgroundTransparency = 1
+		v.ZIndex = 11
+		v.Visible = false
+		PixelArt.drawVillager(v)
+		local patrol = TweenService:Create(
+			v,
+			TweenInfo.new(4 + (i % 4), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Position = v.Position + UI.px(if i % 2 == 0 then 36 else -36, 0) }
+		)
+		patrol:Play()
+		table.insert(extraVillagers, v)
+	end
+
+	local houseLightNodes: { Frame } = {}
+	local desiredExtraVillagers = 0
+	local gossipTier = "Low"
 	local lastCurrency = -1
+	local wasPackAffordable = false
 	StateClient.onChange(function(data: Types.PlayerData)
 		if lastCurrency >= 0 and data.Currency > lastCurrency then
 			UI.pop(currencyOuter, 1.04, 0.1)
@@ -358,11 +505,18 @@ function Hud.start(callbacks: Callbacks)
 		})
 
 		currentClickValue = Config.Economy.ClickValue * getClickMultiplier(data)
-		clickButton.Text = `{Strings.get("Hud.ClickButton")}  +{Format.number(currentClickValue)}`
+		clickLabel.Text = Strings.format("Hud.ClickButton", { amount = Format.number(currentClickValue) })
 
 		local canBuyPack = data.Currency >= Config.Packs.PackCost
 		packButton.BackgroundColor3 = if canBuyPack then Palette.Gold else Palette.Stone
 		packButton.TextColor3 = if canBuyPack then Palette.Ink else Palette.Cream
+		if canBuyPack and not wasPackAffordable then
+			local packOuter = canvas:FindFirstChild("OpenPackButton")
+			if packOuter and packOuter:IsA("GuiObject") then
+				UI.pop(packOuter, 1.12, 0.2)
+			end
+		end
+		wasPackAffordable = canBuyPack
 
 		shopBadge.Visible = hasAffordableShopItem(data)
 
@@ -387,6 +541,16 @@ function Hud.start(callbacks: Callbacks)
 				})
 				node.BackgroundTransparency = 1
 				PixelArt.drawBuilding(node, building.Id)
+				local winLight = UI.frame({
+					Name = "NightLight",
+					Size = UI.px(4, 4),
+					Position = UI.px(6, 14),
+					Color = Palette.FlameCore,
+					Parent = node,
+				})
+				winLight.ZIndex = 6
+				winLight.Visible = isNightValue.Value
+				table.insert(houseLightNodes, winLight)
 				UI.pop(node, 1.35, 0.22)
 				table.insert(nodes, node)
 			end
@@ -395,6 +559,98 @@ function Hud.start(callbacks: Callbacks)
 			end
 		end
 		frogSlot.Visible = data.Collection.Frog == true
+		local totalBuildings = 0
+		for _, count in data.Buildings do
+			totalBuildings += count
+		end
+		if totalBuildings >= 9 then
+			gossipTier = "High"
+		elseif totalBuildings >= 3 then
+			gossipTier = "Mid"
+		else
+			gossipTier = "Low"
+		end
+		desiredExtraVillagers = math.min(MAX_EXTRA_VILLAGERS, math.floor(totalBuildings / 2))
+		for idx, v in extraVillagers do
+			v.Visible = (not isNightValue.Value) and (idx <= desiredExtraVillagers)
+		end
+	end)
+
+	-- Villager NPC sharing dynamic town gossip & reviews based on settlement growth
+	local villagerBtn = Instance.new("TextButton")
+	villagerBtn.Name = "TownVillager"
+	villagerBtn.Size = UI.px(12, 10)
+	villagerBtn.Position = UI.px(240, 276)
+	villagerBtn.AnchorPoint = Vector2.new(0.5, 0.5)
+	villagerBtn.BackgroundTransparency = 1
+	villagerBtn.Text = ""
+	villagerBtn.ZIndex = 12
+	villagerBtn.Parent = canvas
+	PixelArt.drawVillager(villagerBtn)
+
+	local gossipBubble = UI.label({
+		Name = "GossipBubble",
+		Size = UI.px(200, 18),
+		Position = UI.px(6, -12),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Text = Strings.get("Hud.GossipLow1"),
+		TextColor = Palette.Ember,
+		TextSize = 10,
+		Parent = villagerBtn,
+	})
+	gossipBubble.ZIndex = 13
+
+	local gossipIndex = 1
+	local function refreshGossip()
+		gossipIndex = (gossipIndex % 3) + 1
+		gossipBubble.Text = Strings.get(`Hud.Gossip{gossipTier}{gossipIndex}`)
+		gossipBubble.TextColor3 = if gossipTier == "High"
+			then Palette.GoldLight
+			elseif gossipTier == "Mid" then Palette.Cream
+			else Palette.Ember
+		UI.pop(villagerBtn, 1.15, 0.14)
+	end
+	villagerBtn.Activated:Connect(refreshGossip)
+	task.spawn(function()
+		while villagerBtn.Parent ~= nil do
+			task.wait(8)
+			refreshGossip()
+		end
+	end)
+
+	local function applyDayNightState(isNight: boolean)
+		for _, light in houseLightNodes do
+			light.Visible = isNight
+		end
+		villagerBtn.Visible = not isNight
+		for idx, v in extraVillagers do
+			v.Visible = (not isNight) and (idx <= desiredExtraVillagers)
+		end
+	end
+	isNightValue.Changed:Connect(applyDayNightState)
+
+	-- Campfire smoke puffs rising gently from the settlement
+	task.spawn(function()
+		while skyline.Parent ~= nil do
+			local puff = UI.frame({
+				Name = "SmokePuff",
+				Size = UI.px(5, 5),
+				Position = UI.px(158 + math.random(-3, 3), 24),
+				Color = Palette.Cream,
+				Parent = skyline,
+			})
+			puff.BackgroundTransparency = 0.45
+			local rise = TweenService:Create(
+				puff,
+				TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+				{ Position = puff.Position - UI.px(math.random(-6, 6), 28), BackgroundTransparency = 1 }
+			)
+			rise:Play()
+			rise.Completed:Connect(function()
+				puff:Destroy()
+			end)
+			task.wait(0.85)
+		end
 	end)
 end
 
