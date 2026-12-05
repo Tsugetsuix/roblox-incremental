@@ -33,7 +33,7 @@ local function onClick(player: Player)
 	end
 	-- Click has no payload, so there is nothing else to validate.
 
-	local amount = Config.Economy.ClickValue * UpgradesEffects.clickMultiplier(data)
+	local amount = Config.Economy.ClickValue * UpgradesEffects.clickMultiplier(data) * data.PrestigeMultiplier
 	Grant.apply(player, { Kind = "Currency", Amount = amount }, "Click")
 	StateSync.send(player)
 end

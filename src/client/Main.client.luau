@@ -9,6 +9,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Collection = require(script.Parent.Collection)
 local Hud = require(script.Parent.Hud)
 local PackReveal = require(script.Parent.PackReveal)
+local Prestige = require(script.Parent.Prestige)
 local Shop = require(script.Parent.Shop)
 local StateClient = require(script.Parent.StateClient)
 
@@ -19,6 +20,7 @@ Remotes.get(Remotes.Names.StateChanged)
 local shop = Shop.start()
 local collection = Collection.start()
 PackReveal.start()
+Prestige.start()
 
 Hud.start({
 	OnToggleShop = function()

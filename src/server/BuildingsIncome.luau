@@ -1,5 +1,6 @@
 --!strict
--- How much passive income a player's buildings make per second, with upgrades applied.
+-- How much passive income a player's buildings make per second, with upgrades and the
+-- prestige multiplier applied.
 -- Pure function on the player's data; Income.luau does the paying.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -23,7 +24,7 @@ function BuildingsIncome.perSecond(data: Types.PlayerData): number
 			total += item.CreatureIncomePerSecond
 		end
 	end
-	return total * UpgradesEffects.incomeMultiplier(data)
+	return total * UpgradesEffects.incomeMultiplier(data) * data.PrestigeMultiplier
 end
 
 return BuildingsIncome

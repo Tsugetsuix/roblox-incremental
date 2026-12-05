@@ -32,7 +32,7 @@ local function getClickMultiplier(data: Types.PlayerData): number
 			mult *= upgrade.Effect.Value
 		end
 	end
-	return mult
+	return mult * data.PrestigeMultiplier
 end
 
 local function getIncomePerSecond(data: Types.PlayerData): number
@@ -61,7 +61,7 @@ local function getIncomePerSecond(data: Types.PlayerData): number
 			total += item.CreatureIncomePerSecond
 		end
 	end
-	return total * incomeMult
+	return total * incomeMult * data.PrestigeMultiplier
 end
 
 local function formatRate(rate: number): string
