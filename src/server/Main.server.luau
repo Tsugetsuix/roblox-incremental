@@ -5,6 +5,9 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+-- Clicker/idle game: players do not spawn a 3D character.
+Players.CharacterAutoLoads = false
+
 -- Requiring Config runs its startup checks; a broken config stops the server here.
 require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -25,6 +28,7 @@ local function onPlayerAdded(player: Player)
 		return
 	end
 	StateSync.send(player)
+	task.delay(1, StateSync.send, player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)

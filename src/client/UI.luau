@@ -10,6 +10,7 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Palette = require(ReplicatedStorage.Shared.Palette)
@@ -84,6 +85,9 @@ function UI.screen(name: string): (ScreenGui, Frame)
 			return
 		end
 		local view = camera.ViewportSize
+		if view.X <= 0 or view.Y <= 0 then
+			return
+		end
 		scale.Scale = math.min(view.X / UI.DesignWidth, view.Y / UI.DesignHeight)
 	end
 	fit()
@@ -155,6 +159,16 @@ function UI.button(props: TextProps, onClick: () -> ()): TextButton
 	button.BackgroundColor3 = props.Color or Palette.Clay
 	button.AutoButtonColor = false
 	button.Parent = outer
+
+	local basePos = button.Position
+	button.MouseButton1Down:Connect(function()
+		button.Position = basePos + UI.px(0, 1)
+	end)
+	local function restore()
+		button.Position = basePos
+	end
+	button.MouseButton1Up:Connect(restore)
+	button.MouseLeave:Connect(restore)
 	button.Activated:Connect(onClick)
 	return button
 end
@@ -166,6 +180,107 @@ function UI.shade(target: GuiObject, top: Color3, bottom: Color3): UIGradient
 	gradient.Rotation = 90
 	gradient.Parent = target
 	return gradient
+end
+
+-- Tactile squash-and-stretch pop on any GuiObject.
+function UI.pop(target: GuiObject, peakScale: number?, duration: number?)
+	local scale = target:FindFirstChildOfClass("UIScale")
+	if scale == nil then
+		scale = Instance.new("UIScale")
+		scale.Parent = target
+	end
+	assert(scale ~= nil, "UIScale missing")
+	local half = (duration or 0.14) * 0.5
+	local up = TweenService:Create(
+		scale,
+		TweenInfo.new(half, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Scale = peakScale or 1.12 }
+	)
+	local down =
+		TweenService:Create(scale, TweenInfo.new(half, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+	up:Play()
+	up.Completed:Connect(function()
+		down:Play()
+	end)
+end
+
+-- Rising, fading pixel popup text (e.g. "+1" on click).
+function UI.floatText(parent: Instance, text: string, startPos: UDim2, color: Color3?)
+	local label = UI.label({
+		Name = "FloatText",
+		Size = UI.px(90, 20),
+		Position = startPos,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Text = text,
+		TextColor = color or Palette.Gold,
+		TextSize = 15,
+		Parent = parent,
+	})
+	label.ZIndex = 20
+
+	local tween = TweenService:Create(
+		label,
+		TweenInfo.new(0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Position = startPos - UI.px(0, 26), TextTransparency = 1 }
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		label:Destroy()
+	end)
+end
+
+-- Pixel confetti/spark burst built purely from Frames.
+function UI.burst(parent: Instance, origin: UDim2, color: Color3, count: number?)
+	local total = count or 8
+	for i = 1, total do
+		local angle = (i / total) * math.pi * 2 + (math.random() - 0.5) * 0.4
+		local distance = math.random(20, 44)
+		local size = math.random(3, 5)
+		local spark = UI.frame({
+			Name = "Spark",
+			Size = UI.px(size, size),
+			Position = origin,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Color = color,
+			Parent = parent,
+		})
+		spark.ZIndex = 25
+
+		local targetPos = origin + UI.px(math.cos(angle) * distance, math.sin(angle) * distance)
+		local tween = TweenService:Create(
+			spark,
+			TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+			{ Position = targetPos, BackgroundTransparency = 1 }
+		)
+		tween:Play()
+		tween.Completed:Connect(function()
+			spark:Destroy()
+		end)
+	end
+end
+
+-- Expanding pixel shockwave ring for "boing" click/purchase impact.
+function UI.ripple(parent: Instance, origin: UDim2, color: Color3?)
+	local ring = UI.frame({
+		Name = "Ripple",
+		Size = UI.px(24, 24),
+		Position = origin,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Color = color or Palette.Cream,
+		Parent = parent,
+	})
+	ring.BackgroundTransparency = 0.55
+	ring.ZIndex = 18
+
+	local tween = TweenService:Create(
+		ring,
+		TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Size = UI.px(110, 64), BackgroundTransparency = 1 }
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		ring:Destroy()
+	end)
 end
 
 return UI
