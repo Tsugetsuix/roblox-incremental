@@ -8,7 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- Requiring Config runs its startup checks; a broken config stops the server here.
 require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local Buildings = require(script.Parent.Buildings)
+local Click = require(script.Parent.Click)
+local Income = require(script.Parent.Income)
 local PlayerState = require(script.Parent.PlayerState)
+local StateSync = require(script.Parent.StateSync)
 
 Remotes.createAll()
 
@@ -16,7 +20,9 @@ local function onPlayerAdded(player: Player)
 	local data = PlayerState.load(player)
 	if data == nil then
 		player:Kick("Your data could not be loaded. Please rejoin.")
+		return
 	end
+	StateSync.send(player)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -28,3 +34,6 @@ for _, player in Players:GetPlayers() do
 end
 
 -- Systems start below this line (step 1 onwards).
+Click.start()
+Buildings.start()
+Income.start()

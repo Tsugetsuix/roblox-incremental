@@ -9,6 +9,9 @@ return {
 	-- Soft currency per manual click, before upgrades and prestige. PLACEHOLDER.
 	ClickValue = 1,
 
+	-- How often the server pays out passive building income and sends the HUD a fresh state.
+	IncomeTickSeconds = 1,
+
 	-- Offline earnings: share of passive building income, and the time cap.
 	OfflineIncomeShare = 1,
 	OfflineCapSeconds = 8 * 60 * 60,
