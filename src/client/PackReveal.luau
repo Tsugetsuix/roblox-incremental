@@ -41,8 +41,10 @@ function PackReveal.start()
 		Name = "Dim",
 		Size = UDim2.fromScale(1, 1),
 		Color = Palette.Ink,
-		Parent = canvas,
+		Parent = gui,
 	})
+	dim.ZIndex = 0
+	dim.Active = true
 	dim.BackgroundTransparency = 0.35
 
 	local centerPos = UI.px(UI.DesignWidth / 2, UI.DesignHeight / 2)
@@ -79,15 +81,24 @@ function PackReveal.start()
 		TextSize = 13,
 		Parent = sealedInner,
 	})
-	UI.label({
+	local openingLabel = UI.label({
 		Name = "OpeningText",
 		Size = UI.px(110, 20),
 		Position = UI.px(3, 108),
-		Text = Strings.get("Packs.TapToOpen"),
+		Text = Strings.format("Packs.TapToOpen", { taps = 3 }),
 		TextColor = Palette.Bark,
 		TextSize = 11,
 		Parent = sealedInner,
 	})
+
+	-- Transparent TextButton overlay so tapping anywhere on the sealed pack advances the reveal.
+	local tapPackBtn = Instance.new("TextButton")
+	tapPackBtn.Name = "TapPackButton"
+	tapPackBtn.Size = UDim2.fromScale(1, 1)
+	tapPackBtn.BackgroundTransparency = 1
+	tapPackBtn.Text = ""
+	tapPackBtn.ZIndex = 10
+	tapPackBtn.Parent = sealedInner
 
 	-- Revealed card stage
 	local cardOuter, cardInner = UI.panel({
@@ -181,6 +192,13 @@ function PackReveal.start()
 		Parent = cardInner,
 	})
 
+	local activeSequenceId = 0
+	local tapsRemaining = 0
+	local revealCallback: (() -> ())? = nil
+	local isRevealing = false
+	local pendingResults: { Types.PackResult } = {}
+	local startReveal: (result: Types.PackResult) -> ()
+
 	UI.button({
 		Name = "ClaimButton",
 		Size = UI.px(120, 28),
@@ -191,25 +209,56 @@ function PackReveal.start()
 		Text = Strings.get("Packs.Claim"),
 		Parent = cardInner,
 	}, function()
-		gui.Enabled = false
+		if #pendingResults > 0 then
+			local nextResult = table.remove(pendingResults, 1) :: Types.PackResult
+			startReveal(nextResult)
+		else
+			isRevealing = false
+			gui.Enabled = false
+		end
 	end)
 
-	local activeSequenceId = 0
+	tapPackBtn.Activated:Connect(function()
+		if tapsRemaining <= 0 or revealCallback == nil then
+			return
+		end
+		tapsRemaining -= 1
+		local step = 3 - tapsRemaining
+		SoundFx.packTick(step * 2)
+		UI.pop(sealedOuter, 1.06 + step * 0.04, 0.12)
+		sealedOuter.Rotation = if step % 2 == 0 then -8 - step * 2 else 8 + step * 2
+		if tapsRemaining > 0 then
+			openingLabel.Text = Strings.format("Packs.TapToOpen", { taps = tapsRemaining })
+		else
+			local cb = revealCallback
+			revealCallback = nil
+			if cb ~= nil then
+				cb()
+			end
+		end
+	end)
 
-	Remotes.get(Remotes.Names.PackOpened).OnClientEvent:Connect(function(result: Types.PackResult)
+	startReveal = function(result: Types.PackResult)
 		local item = itemsById[result.ItemId]
 		if item == nil then
+			isRevealing = false
+			gui.Enabled = false
 			return
 		end
 
+		isRevealing = true
 		activeSequenceId += 1
 		local seqId = activeSequenceId
+		local rarityColor = Palette.Rarity[item.Rarity] or Palette.Rarity.Common
 
 		gui.Enabled = true
 		sealedOuter.Visible = true
+		sealedOuter.BackgroundColor3 = Palette.Ink
 		cardOuter.Visible = false
 		sealedOuter.Position = centerPos - UI.px(0, 30)
 		sealedOuter.Rotation = 0
+		tapsRemaining = 3
+		openingLabel.Text = Strings.format("Packs.TapToOpen", { taps = tapsRemaining })
 
 		local dropTween = TweenService:Create(
 			sealedOuter,
@@ -218,26 +267,16 @@ function PackReveal.start()
 		)
 		dropTween:Play()
 
-		-- Beat 1: escalating pack wobble
-		task.spawn(function()
-			task.wait(0.22)
-			for step = 1, 6 do
-				if activeSequenceId ~= seqId then
-					return
-				end
-				sealedOuter.Rotation = if step % 2 == 0 then -6 - step else 6 + step
-				SoundFx.packTick(step)
-				task.wait(0.08)
-			end
+		revealCallback = function()
 			if activeSequenceId ~= seqId then
 				return
 			end
 			sealedOuter.Rotation = 0
+			sealedOuter.BackgroundColor3 = rarityColor
 
 			-- Beat 2: confetti burst + reveal card
-			local rarityColor = Palette.Rarity[item.Rarity] or Palette.Rarity.Common
 			SoundFx.packReveal(item.Rarity)
-			UI.burst(canvas, centerPos, rarityColor, 16)
+			UI.burst(canvas, centerPos, rarityColor, 18)
 			sealedOuter.Visible = false
 
 			for _, child in artContent:GetChildren() do
@@ -268,7 +307,18 @@ function PackReveal.start()
 
 			cardOuter.Visible = true
 			UI.pop(cardOuter, 1.12, 0.2)
-		end)
+		end
+	end
+
+	Remotes.get(Remotes.Names.PackOpened).OnClientEvent:Connect(function(result: Types.PackResult)
+		if itemsById[result.ItemId] == nil then
+			return
+		end
+		if isRevealing then
+			table.insert(pendingResults, result)
+			return
+		end
+		startReveal(result)
 	end)
 end
 

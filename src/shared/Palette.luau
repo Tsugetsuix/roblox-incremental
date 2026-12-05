@@ -8,20 +8,31 @@ local Palette = {
 	-- Base UI
 	Ink = rgb(43, 33, 28), -- outlines, darkest text
 	Bark = rgb(94, 64, 46), -- panel borders, wood
+	WoodLight = rgb(146, 102, 70), -- warm timber highlights
 	Clay = rgb(156, 98, 66), -- buttons, roofs
+	ClayLight = rgb(194, 126, 88), -- roof/button highlights
 	Parchment = rgb(240, 222, 182), -- panel backgrounds
 	ParchmentDark = rgb(214, 189, 140), -- panel shading, gradients
 	Cream = rgb(252, 244, 222), -- light text, highlights
 
 	-- Nature
+	SkyTop = rgb(72, 152, 208),
+	SkyHorizon = rgb(168, 218, 240),
 	Moss = rgb(104, 140, 72), -- confirm, grass
 	MossDark = rgb(66, 96, 48),
+	Leaf = rgb(88, 148, 64),
+	LeafDark = rgb(52, 94, 42),
 	Water = rgb(84, 134, 160), -- info
 	Stone = rgb(128, 124, 118), -- disabled, rock
 
 	-- Feedback
 	Gold = rgb(232, 182, 64), -- currency
+	GoldLight = rgb(255, 228, 118),
+	GoldDark = rgb(186, 134, 32),
 	Ember = rgb(204, 84, 58), -- warnings, cannot afford
+	Flame = rgb(244, 142, 48),
+	FlameCore = rgb(255, 224, 102),
+	Iron = rgb(110, 116, 128),
 
 	-- Rarity frames (keys match Config Rarity Ids)
 	Rarity = {

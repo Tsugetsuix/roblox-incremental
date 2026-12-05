@@ -57,8 +57,9 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 		Name = "Dim",
 		Size = UDim2.fromScale(1, 1),
 		Color = Palette.Ink,
-		Parent = canvas,
+		Parent = gui,
 	})
+	dim.ZIndex = 0
 	dim.BackgroundTransparency = 0.45
 
 	local modalOuter, modal = UI.panel({
@@ -231,6 +232,7 @@ function Shop.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boolean }
 			buyBuilding:FireServer(building.Id)
 			SoundFx.buy()
 		end)
+		buyBtn.TextWrapped = true
 
 		table.insert(renderers, function(data: Types.PlayerData)
 			local owned = data.Buildings[building.Id] or 0
