@@ -33,6 +33,11 @@ local function reset(player: Player, data: Types.PlayerData)
 	data.Upgrades = {}
 	data.Collection = {}
 	data.PityCounter = 0
+	data.Garden = {}
+	data.TradeStock = {}
+	data.Milestones = {}
+	data.TornadoesBlocked = 0
+	data.RaidsRepelled = 0
 	data.PrestigeCount += 1
 	data.PrestigeMultiplier = PrestigeRules.nextMultiplier(data)
 end

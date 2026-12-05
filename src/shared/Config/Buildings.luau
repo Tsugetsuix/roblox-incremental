@@ -14,6 +14,7 @@ local Buildings: { Types.Building } = {
 	{ Id = "Workshop", Source = "Shop", BaseCost = 1100, CostGrowth = 1.15, IncomePerSecond = 50 },
 	{ Id = "Tavern", Source = "Shop", BaseCost = 12000, CostGrowth = 1.15, IncomePerSecond = 300 },
 	{ Id = "Market", Source = "Shop", BaseCost = 130000, CostGrowth = 1.15, IncomePerSecond = 2000 },
+	{ Id = "Guard", Source = "Shop", BaseCost = 150, CostGrowth = 1.22, IncomePerSecond = 2 },
 
 	-- Blueprint: can only be built after its blueprint item (Config.Items, e.g. "MillBlueprint")
 	-- is in the collection.
