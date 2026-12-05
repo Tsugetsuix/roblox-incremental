@@ -10,7 +10,7 @@ One lane = one person (and their AI tool). Stay inside your lane's files; see AG
 
 ## Next: one person, before anything else
 
-- [ ] **Step 1: click + one building, end to end.** Owner: _(name)_
+- [x] **Step 1: click + one building, end to end.** Owner: Romke. Done in PR #1.
   - Server: Click remote with rate limit (`Config.RateLimits.ClicksPerSecond`), BuyBuilding for `Hut`,
     passive income tick, send `StateChanged` to the client.
   - Client: small UI helper module, HUD with currency (`Format.number`), click button, buy Hut button.

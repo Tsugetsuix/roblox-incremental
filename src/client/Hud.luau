@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Costs = require(ReplicatedStorage.Shared.Costs)
 local Format = require(ReplicatedStorage.Shared.Format)
 local Palette = require(ReplicatedStorage.Shared.Palette)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
@@ -281,7 +282,7 @@ function Hud.start()
 		rateLabel.Text = Strings.format("Hud.PerSecond", { rate = Format.number(rate) })
 
 		local owned = data.Buildings[HUT_ID] or 0
-		local cost = math.floor(hutConfig.BaseCost * (hutConfig.CostGrowth ^ owned))
+		local cost = Costs.building(hutConfig, owned)
 		local canAfford = data.Currency >= cost
 
 		ownedLabel.Text = Strings.format("Shop.OwnedBadge", { owned = owned })

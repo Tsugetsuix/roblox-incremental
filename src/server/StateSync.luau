@@ -1,5 +1,7 @@
 --!strict
--- Sends the player's current state snapshot to their client via StateChanged.
+-- Sends a player a snapshot of their own data over the StateChanged remote,
+-- and keeps the Roblox player list leaderstats counter in sync.
+-- Call StateSync.send(player) after anything that changes what their HUD should show.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -23,6 +25,7 @@ function StateSync.send(player: Player)
 		end
 	end
 
+	-- FireClient sends a copy; the client can never change the server's table.
 	Remotes.get(Remotes.Names.StateChanged):FireClient(player, data)
 end
 

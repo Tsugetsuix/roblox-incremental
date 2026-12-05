@@ -31,7 +31,8 @@ Never write scripts directly in Studio: they are lost or overwritten on the next
 3. **No magic numbers.** Every balance number lives in `src/shared/Config/<System>.luau`.
 4. **No hard-coded text.** Player-facing English text lives in `src/shared/Strings/<Feature>.luau`.
 5. **No hard-coded colours.** Use `src/shared/Palette.luau`.
-6. **UI:** Frames, TextLabels and UIGradient only. No images, no asset IDs.
+6. **UI:** Frames, TextLabels, TextButtons and UIGradient only. No images, no asset IDs.
+   Anything clickable is a TextButton (no ImageButton).
    640x360 design resolution with UIScale. If real art is ever added: `ImageLabel.ResampleMode = Pixelated`.
 7. **No frameworks** except ProfileStore. No Roact/Fusion/Knit. Plain Instances.
 8. **No monetization, leaderboards, badges or social features in v1.** Keep the seams

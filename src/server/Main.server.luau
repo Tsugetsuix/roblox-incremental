@@ -14,6 +14,7 @@ local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Buildings = require(script.Parent.Buildings)
 local Click = require(script.Parent.Click)
+local Income = require(script.Parent.Income)
 local PlayerState = require(script.Parent.PlayerState)
 local StateSync = require(script.Parent.StateSync)
 
@@ -51,3 +52,4 @@ end
 -- Systems start below this line (step 1 onwards).
 Click.start()
 Buildings.start()
+Income.start()
