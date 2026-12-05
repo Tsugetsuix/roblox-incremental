@@ -11,6 +11,9 @@ local Rarities: { Types.Rarity } = {
 }
 
 return {
+	-- Id of the earned pack source (bought with soft currency). The client sends it with OpenPack.
+	EarnedSourceId = "Earned",
+
 	-- Soft currency cost of one earned pack. PLACEHOLDER.
 	PackCost = 50,
 
