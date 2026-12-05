@@ -11,7 +11,6 @@ Players.CharacterAutoLoads = false
 -- Requiring Config runs its startup checks; a broken config stops the server here.
 require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
-local Strings = require(ReplicatedStorage.Shared.Strings)
 local Buildings = require(script.Parent.Buildings)
 local Click = require(script.Parent.Click)
 local Income = require(script.Parent.Income)
@@ -28,15 +27,6 @@ local function onPlayerAdded(player: Player)
 		player:Kick("Your data could not be loaded. Please rejoin.")
 		return
 	end
-
-	local leaderstats = Instance.new("Folder")
-	leaderstats.Name = "leaderstats"
-	leaderstats.Parent = player
-
-	local coins = Instance.new("IntValue")
-	coins.Name = Strings.get("Common.Currency")
-	coins.Value = math.floor(data.Currency)
-	coins.Parent = leaderstats
 
 	StateSync.send(player)
 	-- Resend shortly after join in case the client UI connected after PlayerAdded fired.
