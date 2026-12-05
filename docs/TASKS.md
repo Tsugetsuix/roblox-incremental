@@ -21,7 +21,7 @@ One lane = one person (and their AI tool). Stay inside your lane's files; see AG
 | Lane | Owner | Steps | Your files |
 |---|---|---|---|
 | A. Buildings & upgrades | _(name)_ | 2 | `server/Buildings*`, `server/Upgrades*`, `Config/Buildings`, `Config/Upgrades`, `Strings/Shop` |
-| B. Packs & collection logic | _(name)_ | 3, 4 (pity) | `server/Packs*`, `Config/Items`, `Config/Packs`, `Grant` item branch (contract PR) |
+| B. Packs & collection logic | Dion | 3, 4 (pity) | `server/Packs*`, `Config/Items`, `Config/Packs`, `Grant` item branch (contract PR) |
 | C. UI screens | _(name)_ | 3 (reveal, collection screen), shop UI | `client/**`, `Strings/Packs`, `Strings/Collection` |
 | D. Saving, prestige, plots | _(name)_ | 4 (prestige, win), 5 | `server/Data/*`, `PlayerState` (contract PR), `server/Prestige*`, `server/Plots*`, `Config/Prestige`, `Config/Plots` |
 
