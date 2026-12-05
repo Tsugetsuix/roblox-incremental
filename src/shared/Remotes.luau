@@ -22,7 +22,7 @@ Remotes.Names = table.freeze({
 
 	-- Server -> client.
 	StateChanged = "StateChanged", -- (snapshot of the player's own data)
-	PackOpened = "PackOpened", -- (result of a pack roll, for the reveal sequence)
+	PackOpened = "PackOpened", -- (result: Types.PackResult), for the reveal sequence
 })
 
 -- Server only: create every remote. Called once by the server bootstrap.

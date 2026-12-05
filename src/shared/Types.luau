@@ -60,6 +60,16 @@ export type Product = {
 -- The single input shape for the server-side Grant function.
 export type GrantSpec = { Kind: "Currency", Amount: number } | { Kind: "Item", ItemId: string }
 
+-- The result of opening one pack, sent to that player over PackOpened for the reveal sequence.
+-- One pack gives one item; its category and rarity are in Config.Items (look it up by ItemId).
+export type PackResult = {
+	ItemId: string,
+	-- True if the player already owned the item, so it was converted to currency instead.
+	Duplicate: boolean,
+	-- Currency paid out for a duplicate (by rarity). 0 for a new item.
+	CurrencyAwarded: number,
+}
+
 -- Everything saved per player. Bump Schema.Version and add a migration when this changes.
 export type PlayerData = {
 	SchemaVersion: number,

@@ -15,12 +15,22 @@ local PlayerState = require(script.Parent.PlayerState)
 
 local Grant = {}
 
--- Result of a grant. For items, step 3 fills in Duplicate and CurrencyAwarded.
+-- Result of a grant. Item grants always fill in Duplicate and CurrencyAwarded.
 export type GrantResult = {
 	Ok: boolean,
 	Duplicate: boolean?,
 	CurrencyAwarded: number?,
 }
+
+local itemsById: { [string]: Types.Item } = {}
+for _, item in Config.Items do
+	itemsById[item.Id] = item
+end
+
+local duplicateValueByRarity: { [string]: number } = {}
+for _, rarity in Config.Packs.Rarities do
+	duplicateValueByRarity[rarity.Id] = rarity.DuplicateValue
+end
 
 local function addCurrency(data: Types.PlayerData, amount: number): number
 	local before = data.Currency
@@ -40,9 +50,18 @@ function Grant.apply(player: Player, spec: Types.GrantSpec, reason: string): Gra
 		local added = addCurrency(data, spec.Amount)
 		return { Ok = true, CurrencyAwarded = added }
 	elseif spec.Kind == "Item" then
-		-- Step 3: add the item to data.Collection, or convert a duplicate to currency
-		-- (Config.Packs.Rarities[...].DuplicateValue) by calling addCurrency.
-		error(`Grant: item grants are not built yet (step 3). Item "{spec.ItemId}", reason {reason}`)
+		local item = itemsById[spec.ItemId]
+		if item == nil then
+			warn(`Grant: unknown item "{spec.ItemId}" ({reason})`)
+			return { Ok = false }
+		end
+		if not data.Collection[item.Id] then
+			data.Collection[item.Id] = true
+			return { Ok = true, Duplicate = false, CurrencyAwarded = 0 }
+		end
+		-- A duplicate is never worth nothing: it converts to currency by rarity.
+		local added = addCurrency(data, duplicateValueByRarity[item.Rarity])
+		return { Ok = true, Duplicate = true, CurrencyAwarded = added }
 	end
 
 	return { Ok = false }
