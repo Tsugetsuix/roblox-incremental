@@ -16,6 +16,7 @@ local Grant = require(script.Parent.Grant)
 local PlayerState = require(script.Parent.PlayerState)
 local RateLimit = require(script.Parent.RateLimit)
 local StateSync = require(script.Parent.StateSync)
+local UpgradesEffects = require(script.Parent.UpgradesEffects)
 
 local Click = {}
 
@@ -26,12 +27,14 @@ local function onClick(player: Player)
 	if not limiter:allow(player) then
 		return
 	end
-	if PlayerState.get(player) == nil then
+	local data = PlayerState.get(player)
+	if data == nil then
 		return
 	end
 	-- Click has no payload, so there is nothing else to validate.
 
-	Grant.apply(player, { Kind = "Currency", Amount = Config.Economy.ClickValue }, "Click")
+	local amount = Config.Economy.ClickValue * UpgradesEffects.clickMultiplier(data)
+	Grant.apply(player, { Kind = "Currency", Amount = amount }, "Click")
 	StateSync.send(player)
 end
 
