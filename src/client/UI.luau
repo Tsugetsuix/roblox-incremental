@@ -1,6 +1,8 @@
 --!strict
 -- Small UI helper module for plain Roblox Instances.
 -- Uses a 640x360 design resolution scaled with UIScale, and colours from Palette only.
+-- Building blocks (AGENTS.md rule 6): Frame, TextLabel, TextButton, UIGradient, UIScale.
+-- No UICorner or UIStroke: corners are square (pixel style) and outlines are thin Frames.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -70,20 +72,36 @@ function UI.createScreen(name: string): (ScreenGui, Frame)
 	return screen, root
 end
 
-function UI.corner(parent: GuiObject, radius: number?): UICorner
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, radius or 4)
-	corner.Parent = parent
-	return corner
-end
+-- An outline just inside the edge of `parent`, made of four thin Frames.
+-- Returns the transparent Frame that holds the four edges.
+function UI.stroke(parent: GuiObject, color: Color3?, thickness: number?): Frame
+	local width = thickness or 2
+	local outline = Instance.new("Frame")
+	outline.Name = "Outline"
+	outline.Size = UDim2.fromScale(1, 1)
+	outline.BackgroundTransparency = 1
+	outline.BorderSizePixel = 0
+	-- One layer above the parent, so the outline stays visible over child frames such as card headers.
+	outline.ZIndex = parent.ZIndex + 1
+	outline.Parent = parent
 
-function UI.stroke(parent: GuiObject, color: Color3?, thickness: number?): UIStroke
-	local stroke = Instance.new("UIStroke")
-	stroke.Color = color or Palette.Bark
-	stroke.Thickness = thickness or 2
-	stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	stroke.Parent = parent
-	return stroke
+	-- Size and position of each edge: top, bottom, left, right.
+	local edges = {
+		{ UDim2.new(1, 0, 0, width), UDim2.fromScale(0, 0) },
+		{ UDim2.new(1, 0, 0, width), UDim2.new(0, 0, 1, -width) },
+		{ UDim2.new(0, width, 1, 0), UDim2.fromScale(0, 0) },
+		{ UDim2.new(0, width, 1, 0), UDim2.new(1, -width, 0, 0) },
+	}
+	for _, edge in edges do
+		local line = Instance.new("Frame")
+		line.Size = edge[1]
+		line.Position = edge[2]
+		line.BackgroundColor3 = color or Palette.Bark
+		line.BorderSizePixel = 0
+		line.ZIndex = parent.ZIndex + 1
+		line.Parent = outline
+	end
+	return outline
 end
 
 function UI.gradient(parent: GuiObject, topColor: Color3, bottomColor: Color3): UIGradient
@@ -94,9 +112,8 @@ function UI.gradient(parent: GuiObject, topColor: Color3, bottomColor: Color3): 
 	return gradient
 end
 
-function UI.panel(parent: Instance, size: UDim2, position: UDim2, anchorPoint: Vector2?, cornerRadius: number?): Frame
+function UI.panel(parent: Instance, size: UDim2, position: UDim2, anchorPoint: Vector2?): Frame
 	local anchor = anchorPoint or Vector2.new(0, 0)
-	local radius = cornerRadius or 6
 
 	local shadow = Instance.new("Frame")
 	shadow.Name = "Shadow"
@@ -108,7 +125,6 @@ function UI.panel(parent: Instance, size: UDim2, position: UDim2, anchorPoint: V
 	shadow.BorderSizePixel = 0
 	shadow.ZIndex = 1
 	shadow.Parent = parent
-	UI.corner(shadow, radius)
 
 	local frame = Instance.new("Frame")
 	frame.Size = size
@@ -119,7 +135,6 @@ function UI.panel(parent: Instance, size: UDim2, position: UDim2, anchorPoint: V
 	frame.ZIndex = 2
 	frame.Parent = parent
 
-	UI.corner(frame, radius)
 	UI.gradient(frame, Palette.Parchment, Palette.ParchmentDark)
 	UI.stroke(frame, Palette.Bark, 2)
 	return frame
@@ -171,7 +186,6 @@ function UI.button(
 	button.ZIndex = 3
 	button.Parent = parent
 
-	UI.corner(button, 5)
 	UI.stroke(button, Palette.Ink, 2)
 
 	local baseY = position.Y

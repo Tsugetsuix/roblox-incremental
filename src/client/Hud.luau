@@ -73,7 +73,6 @@ local function addCardHeader(card: Frame, title: string): Frame
 	header.BorderSizePixel = 0
 	header.ZIndex = 2
 	header.Parent = card
-	UI.corner(header, 4)
 
 	UI.label(header, title, UDim2.new(1, -20, 1, 0), UDim2.fromOffset(10, 0), 14, Palette.Cream)
 	return header
@@ -88,7 +87,6 @@ local function addHutIcon(parent: Instance, position: UDim2)
 	icon.BorderSizePixel = 0
 	icon.ZIndex = 3
 	icon.Parent = parent
-	UI.corner(icon, 4)
 	UI.stroke(icon, Palette.Bark, 1)
 
 	local roof = Instance.new("Frame")
@@ -116,7 +114,7 @@ function Hud.start()
 	buildBackdrop(screen)
 
 	-- Top currency bar (centered, compact)
-	local topBar = UI.panel(root, UDim2.fromOffset(496, 44), UDim2.fromOffset(320, 20), Vector2.new(0.5, 0), 6)
+	local topBar = UI.panel(root, UDim2.fromOffset(496, 44), UDim2.fromOffset(320, 20), Vector2.new(0.5, 0))
 
 	local titleBadge = Instance.new("Frame")
 	titleBadge.Size = UDim2.fromOffset(116, 28)
@@ -125,7 +123,6 @@ function Hud.start()
 	titleBadge.BorderSizePixel = 0
 	titleBadge.ZIndex = 3
 	titleBadge.Parent = topBar
-	UI.corner(titleBadge, 4)
 	UI.label(
 		titleBadge,
 		Strings.get("Hud.Title"),
@@ -144,7 +141,6 @@ function Hud.start()
 	coinDot.BorderSizePixel = 0
 	coinDot.ZIndex = 3
 	coinDot.Parent = topBar
-	UI.corner(coinDot, 9)
 	UI.stroke(coinDot, Palette.Ink, 2)
 
 	local currencyLabel = UI.label(
@@ -163,7 +159,6 @@ function Hud.start()
 	ratePill.BorderSizePixel = 0
 	ratePill.ZIndex = 3
 	ratePill.Parent = topBar
-	UI.corner(ratePill, 4)
 	UI.stroke(ratePill, Palette.MossDark, 1)
 
 	local rateLabel = UI.label(
@@ -177,7 +172,7 @@ function Hud.start()
 	)
 
 	-- Center-left card: manual gather
-	local gatherCard = UI.panel(root, UDim2.fromOffset(224, 178), UDim2.fromOffset(72, 100), Vector2.new(0, 0), 6)
+	local gatherCard = UI.panel(root, UDim2.fromOffset(224, 178), UDim2.fromOffset(72, 100), Vector2.new(0, 0))
 	addCardHeader(gatherCard, Strings.get("Hud.GatherHeading"))
 
 	-- Decorative coin emblem
@@ -188,7 +183,6 @@ function Hud.start()
 	emblem.BorderSizePixel = 0
 	emblem.ZIndex = 3
 	emblem.Parent = gatherCard
-	UI.corner(emblem, 18)
 	UI.stroke(emblem, Palette.Ink, 2)
 
 	UI.label(
@@ -207,7 +201,7 @@ function Hud.start()
 		UI.button(gatherCard, clickText, UDim2.fromOffset(192, 42), UDim2.fromOffset(16, 120), 15, Palette.Clay)
 
 	-- Center-right card: Hut shop
-	local shopCard = UI.panel(root, UDim2.fromOffset(256, 178), UDim2.fromOffset(312, 100), Vector2.new(0, 0), 6)
+	local shopCard = UI.panel(root, UDim2.fromOffset(256, 178), UDim2.fromOffset(312, 100), Vector2.new(0, 0))
 	addCardHeader(shopCard, Strings.get("Shop.Heading"))
 
 	local hutRow = Instance.new("Frame")
@@ -217,7 +211,6 @@ function Hud.start()
 	hutRow.BorderSizePixel = 0
 	hutRow.ZIndex = 2
 	hutRow.Parent = shopCard
-	UI.corner(hutRow, 5)
 	UI.stroke(hutRow, Palette.ParchmentDark, 1)
 
 	addHutIcon(hutRow, UDim2.fromOffset(10, 12))
@@ -248,7 +241,6 @@ function Hud.start()
 	ownedBadge.BorderSizePixel = 0
 	ownedBadge.ZIndex = 3
 	ownedBadge.Parent = hutRow
-	UI.corner(ownedBadge, 4)
 
 	local ownedLabel = UI.label(
 		ownedBadge,
