@@ -31,7 +31,9 @@ end
 
 function Prestige.start()
 	local gui, canvas = UI.screen("Prestige")
-	gui.DisplayOrder = 10 -- above the other screens: the win is the ending
+	-- Above the other screens (the win is the ending), but under the pack reveal (10): the last pack
+	-- completes the collection while its reveal is still showing, so the win waits until Claim.
+	gui.DisplayOrder = 9
 
 	-- Badge, top left (the currency panel sits top centre).
 	local badgeOuter, badge = UI.panel({
