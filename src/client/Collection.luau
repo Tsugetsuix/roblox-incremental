@@ -8,11 +8,14 @@ local Format = require(ReplicatedStorage.Shared.Format)
 local Palette = require(ReplicatedStorage.Shared.Palette)
 local Strings = require(ReplicatedStorage.Shared.Strings)
 local Types = require(ReplicatedStorage.Shared.Types)
+local Pager = require(script.Parent.Pager)
 local PixelArt = require(script.Parent.PixelArt)
 local StateClient = require(script.Parent.StateClient)
 local UI = require(script.Parent.UI)
 
 local Collection = {}
+
+local CARDS_PER_PAGE = 3 -- one row of 3 cards fits the almanac
 
 local function bonusText(item: Types.Item): string
 	if item.Category == "Creature" and item.CreatureIncomePerSecond ~= nil then
@@ -101,9 +104,10 @@ function Collection.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boo
 		Parent = barBg,
 	})
 
+	-- The banner shares its row with the page controls on the right.
 	local completeBanner = UI.label({
 		Name = "CompleteBanner",
-		Size = UI.px(436, 18),
+		Size = UI.px(436 - Pager.Width - 8, 18),
 		Position = UI.px(10, 52),
 		Text = Strings.get("Collection.CompleteBanner"),
 		TextColor = Palette.MossDark,
@@ -122,9 +126,18 @@ function Collection.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boo
 
 	local renderers: { (data: Types.PlayerData) -> () } = {}
 
+	local pager = Pager.new({
+		Parent = modal,
+		Position = UI.px(446, 50),
+		AnchorPoint = Vector2.new(1, 0),
+		PerPage = CARDS_PER_PAGE,
+		Total = #Config.Items,
+	})
+
 	for index, item in Config.Items do
-		local col = (index - 1) % 3
-		local row = math.floor((index - 1) / 3)
+		local slot = Pager.slot(index, CARDS_PER_PAGE)
+		local col = slot % 3
+		local row = math.floor(slot / 3)
 		local cardOuter, cardInner = UI.panel({
 			Name = "Item" .. item.Id,
 			Size = UI.px(140, 158),
@@ -132,6 +145,7 @@ function Collection.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boo
 			Color = Palette.Cream,
 			Parent = grid,
 		})
+		pager.add(cardOuter, index)
 
 		local ribbon = UI.frame({
 			Name = "RarityRibbon",
