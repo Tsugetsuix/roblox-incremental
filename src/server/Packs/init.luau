@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Remotes = require(ReplicatedStorage.Shared.Remotes)
 local Types = require(ReplicatedStorage.Shared.Types)
 local Grant = require(script.Parent.Grant)
+local Income = require(script.Parent.Income)
 local PackSource = require(script.Parent.PackSource)
 local PlayerState = require(script.Parent.PlayerState)
 local RateLimit = require(script.Parent.RateLimit)
@@ -60,6 +61,10 @@ local function onOpenPack(player: Player, packSourceId: unknown)
 	if not source.acquire(player) then
 		return
 	end
+
+	-- Pay out income up to now at the old rate: a new creature (or upgrade) from this pack can raise
+	-- the rate, and it must not earn for time before the player owned it.
+	Income.settle(player)
 
 	local item = Roll.pick(data, rng)
 	local grant = Grant.apply(player, { Kind = "Item", ItemId = item.Id }, "Pack")
