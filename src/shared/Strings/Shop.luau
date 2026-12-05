@@ -9,6 +9,7 @@ return {
 	["Building.Workshop"] = "Workshop",
 	["Building.Tavern"] = "Tavern",
 	["Building.Market"] = "Market",
+	["Building.Guard"] = "Town Guard",
 	["Building.Mill"] = "Mill",
 	["Building.Smithy"] = "Smithy",
 	["Building.Granary"] = "Granary",

@@ -5,7 +5,7 @@ return {
 	OpenButton = "Open Pack",
 	OpenCost = "{cost} Coins",
 	SealedTitle = "Hamlet Pack",
-	TapToOpen = "Opening...",
+	TapToOpen = "Tap to open! ({taps})",
 	NewDiscovery = "NEW!",
 	Duplicate = "DUPLICATE",
 	DuplicateCoins = "+{amount} Coins",

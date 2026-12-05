@@ -160,6 +160,16 @@ function UI.button(props: TextProps, onClick: () -> ()): TextButton
 	button.AutoButtonColor = false
 	button.Parent = outer
 
+	-- Subtle bottom lip for a chunky pixel-button feel
+	local lip = UI.frame({
+		Name = "Lip",
+		Size = UDim2.new(1, 0, 0, 3),
+		Position = UDim2.new(0, 0, 1, -3),
+		Color = Palette.Ink,
+		Parent = button,
+	})
+	lip.BackgroundTransparency = 0.72
+
 	local basePos = button.Position
 	button.MouseButton1Down:Connect(function()
 		button.Position = basePos + UI.px(0, 1)
@@ -280,6 +290,37 @@ function UI.ripple(parent: Instance, origin: UDim2, color: Color3?)
 	tween:Play()
 	tween.Completed:Connect(function()
 		ring:Destroy()
+	end)
+end
+
+-- Launches a small pixel coin from `startPos` toward `targetPos`.
+function UI.flyCoin(parent: Instance, startPos: UDim2, targetPos: UDim2, color: Color3?)
+	local coin = UI.frame({
+		Name = "FlyCoin",
+		Size = UI.px(8, 8),
+		Position = startPos + UI.px(math.random(-14, 14), math.random(-8, 8)),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Color = Palette.Ink,
+		Parent = parent,
+	})
+	coin.ZIndex = 26
+	local inner = UI.frame({
+		Name = "Fill",
+		Size = UI.px(4, 4),
+		Position = UI.px(2, 2),
+		Color = color or Palette.Gold,
+		Parent = coin,
+	})
+	inner.ZIndex = 27
+
+	local tween = TweenService:Create(
+		coin,
+		TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ Position = targetPos }
+	)
+	tween:Play()
+	tween.Completed:Connect(function()
+		coin:Destroy()
 	end)
 end
 

@@ -36,8 +36,9 @@ function Collection.start(): { SetOpen: (open: boolean) -> (), IsOpen: () -> boo
 		Name = "Dim",
 		Size = UDim2.fromScale(1, 1),
 		Color = Palette.Ink,
-		Parent = canvas,
+		Parent = gui,
 	})
+	dim.ZIndex = 0
 	dim.BackgroundTransparency = 0.45
 
 	local modalOuter, modal = UI.panel({

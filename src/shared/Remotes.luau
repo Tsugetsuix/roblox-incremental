@@ -19,10 +19,16 @@ Remotes.Names = table.freeze({
 	BuyUpgrade = "BuyUpgrade", -- (upgradeId: string)
 	OpenPack = "OpenPack", -- (packSourceId: string). Rate-limited (Config.RateLimits.PacksPerSecond).
 	Prestige = "Prestige", -- no payload. Only allowed once the collection is complete.
+	ClaimWorldEvent = "ClaimWorldEvent", -- (eventId: string). Claims an active bird or merchant.
+	GardenAction = "GardenAction", -- ({ Action: "Plant" | "Harvest", Slot: number, CropId: string? })
+	TradeAction = "TradeAction", -- ({ Action: "Buy" | "Sell", GoodId: string })
 
 	-- Server -> client.
 	StateChanged = "StateChanged", -- (snapshot of the player's own data)
 	PackOpened = "PackOpened", -- (result: Types.PackResult), for the reveal sequence
+	WorldEventSpawned = "WorldEventSpawned", -- ({ Id: string, Kind: "Bird" | "Merchant" | "Tornado" | "Raid", Duration: number, ClicksRequired: number?, GuardBlocked: boolean? })
+	WorldEventClaimed = "WorldEventClaimed", -- ({ Id: string, Kind: string, Amount: number, DestroyedBuildingId: string? })
+	SettlementState = "SettlementState", -- (snapshot of frenzy, garden, trade, and milestones)
 })
 
 -- Server only: create every remote. Called once by the server bootstrap.
