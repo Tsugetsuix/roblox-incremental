@@ -1,0 +1,37 @@
+name: CI
+
+# Runs on every pull request and every push to main.
+# A pull request can only be merged when this is green.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools (versions from rokit.toml)
+        run: |
+          set -euo pipefail
+          version() { grep "^$1 " rokit.toml | sed -E 's/.*@([^"]+)".*/\1/'; }
+          ROJO=$(version rojo); STYLUA=$(version stylua); SELENE=$(version selene)
+          mkdir -p "$HOME/bin"
+          curl -fsSL -o rojo.zip "https://github.com/rojo-rbx/rojo/releases/download/v${ROJO}/rojo-${ROJO}-linux-x86_64.zip"
+          curl -fsSL -o stylua.zip "https://github.com/JohnnyMorganz/StyLua/releases/download/v${STYLUA}/stylua-linux-x86_64.zip"
+          curl -fsSL -o selene.zip "https://github.com/Kampfkarren/selene/releases/download/${SELENE}/selene-${SELENE}-linux.zip"
+          for z in rojo stylua selene; do unzip -o -q "$z.zip" -d "$HOME/bin"; done
+          chmod +x "$HOME/bin/"*
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Formatting (StyLua)
+        run: stylua --check src/shared src/server src/client
+
+      - name: Lint (Selene)
+        run: selene src/shared src/server src/client
+
+      - name: Build place (Rojo)
+        run: rojo build default.project.json -o build.rbxl

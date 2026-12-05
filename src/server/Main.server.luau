@@ -1,0 +1,30 @@
+--!strict
+-- Server bootstrap. Keep this file small: it only starts systems.
+-- Each system lives in its own module in this folder and is started from here.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Requiring Config runs its startup checks; a broken config stops the server here.
+require(ReplicatedStorage.Shared.Config)
+local Remotes = require(ReplicatedStorage.Shared.Remotes)
+local PlayerState = require(script.Parent.PlayerState)
+
+Remotes.createAll()
+
+local function onPlayerAdded(player: Player)
+	local data = PlayerState.load(player)
+	if data == nil then
+		player:Kick("Your data could not be loaded. Please rejoin.")
+	end
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+Players.PlayerRemoving:Connect(PlayerState.release)
+
+-- Players who joined before this script ran (can happen in Studio).
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+
+-- Systems start below this line (step 1 onwards).

@@ -1,0 +1,8 @@
+# Tool versions for this project. Everyone runs exactly these.
+# Install Rokit once (see docs/ONBOARDING.md), then run `rokit install` in this folder.
+# Only bump a version in its own pull request.
+
+[tools]
+rojo = "rojo-rbx/rojo@7.7.1"
+stylua = "JohnnyMorganz/StyLua@2.6.0"
+selene = "Kampfkarren/selene@0.33.0"
