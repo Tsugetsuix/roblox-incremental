@@ -35,21 +35,22 @@ local function effectText(effect: Types.UpgradeEffect): string
 end
 
 function TestShop.start()
-	local _, canvas = UI.screen("TestShop")
+	local _, canvas = UI.createScreen("TestShop")
 	local renderers: { (data: Types.PlayerData) -> () } = {}
 
 	local buyBuilding = Remotes.get(Remotes.Names.BuyBuilding)
 	local row = 0
 	for _, building in Config.Buildings do
 		if building.Source == "Shop" then
-			local button = UI.button({
-				Name = "Building" .. building.Id,
-				Size = UI.px(BUTTON_WIDTH, BUTTON_HEIGHT),
-				Position = UI.px(MARGIN, TOP + row * ROW_STEP),
-				TextColor = Palette.Cream,
-				TextSize = 11,
-				Parent = canvas,
-			}, function()
+			local button = UI.button(
+				canvas,
+				"",
+				UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
+				UDim2.fromOffset(MARGIN, TOP + row * ROW_STEP),
+				11
+			)
+			button.Name = "Building" .. building.Id
+			button.Activated:Connect(function()
 				buyBuilding:FireServer(building.Id)
 			end)
 			row += 1
@@ -68,15 +69,17 @@ function TestShop.start()
 	row = 0
 	for _, upgrade in Config.Upgrades do
 		if upgrade.Source == "Shop" then
-			local button = UI.button({
-				Name = "Upgrade" .. upgrade.Id,
-				Size = UI.px(BUTTON_WIDTH, BUTTON_HEIGHT),
-				Position = UI.px(UI.DesignWidth - MARGIN, TOP + row * ROW_STEP),
-				AnchorPoint = Vector2.new(1, 0),
-				TextColor = Palette.Cream,
-				TextSize = 11,
-				Parent = canvas,
-			}, function()
+			-- Right-aligned: scale 1 is the right edge of the 640x360 design canvas.
+			local button = UI.button(
+				canvas,
+				"",
+				UDim2.fromOffset(BUTTON_WIDTH, BUTTON_HEIGHT),
+				UDim2.new(1, -MARGIN, 0, TOP + row * ROW_STEP),
+				11
+			)
+			button.Name = "Upgrade" .. upgrade.Id
+			button.AnchorPoint = Vector2.new(1, 0)
+			button.Activated:Connect(function()
 				buyUpgrade:FireServer(upgrade.Id)
 			end)
 			row += 1

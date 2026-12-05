@@ -1,9 +1,10 @@
 --!strict
--- Strings for the main HUD (currency, click button, build button). Keys are "Hud.<Key>".
--- PLACEHOLDER wording.
+-- Strings for the main HUD. Keys are referenced as "Hud.<Key>".
 
 return {
-	ClickButton = "Gather",
-	BuildHut = "Build Hut",
-	Owned = "Owned: {count}",
+	Title = "Settlement",
+	GatherHeading = "Work",
+	GatherSubtitle = "Tap to gather coins",
+	ClickButton = "Gather (+{amount})",
+	PerSecond = "+{rate}/s",
 }
