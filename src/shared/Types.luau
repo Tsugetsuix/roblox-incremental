@@ -79,6 +79,12 @@ export type PackResult = {
 	CurrencyAwarded: number,
 }
 
+export type GardenPlot = {
+	CropId: string,
+	-- os.time() when the crop finishes growing.
+	ReadyAt: number,
+}
+
 -- Everything saved per player. Bump Schema.Version and add a migration when this changes.
 export type PlayerData = {
 	SchemaVersion: number,
@@ -92,6 +98,12 @@ export type PlayerData = {
 	PityCounter: number,
 	PrestigeCount: number,
 	PrestigeMultiplier: number,
+	-- Persistent settlement minigame & milestone progress
+	Garden: { [string]: GardenPlot },
+	TradeStock: { [string]: number },
+	Milestones: { [string]: boolean },
+	TornadoesBlocked: number,
+	RaidsRepelled: number,
 	-- os.time() when the player was last online, for offline earnings.
 	LastSeen: number,
 }
