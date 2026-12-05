@@ -13,6 +13,7 @@ local Click = require(script.Parent.Click)
 local Income = require(script.Parent.Income)
 local PlayerState = require(script.Parent.PlayerState)
 local StateSync = require(script.Parent.StateSync)
+local Upgrades = require(script.Parent.Upgrades)
 
 Remotes.createAll()
 
@@ -36,4 +37,5 @@ end
 -- Systems start below this line (step 1 onwards).
 Click.start()
 Buildings.start()
+Upgrades.start()
 Income.start()
