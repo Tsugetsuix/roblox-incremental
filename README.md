@@ -22,3 +22,5 @@ Open `test.rbxl` in Roblox Studio and connect the Rojo plugin.
 
 - [ProfileStore](https://github.com/MadStudioRoblox/ProfileStore) by loleris (MAD STUDIO), Apache 2.0.
   Vendored unchanged in `src/packages/` from commit `45c9847`. Licence: `licenses/ProfileStore-LICENSE.txt`.
+
+<!-- test PR, safe to close -->
